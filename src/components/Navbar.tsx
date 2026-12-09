@@ -46,6 +46,9 @@ export function Navbar() {
             <Link href="/" className={navLinkClass("/")}>
               Scanner
             </Link>
+            <Link href="/tools" className={navLinkClass("/tools")}>
+              Free Tools
+            </Link>
             {session?.user && (
               <>
                 <Link href="/dashboard" className={navLinkClass("/dashboard")}>

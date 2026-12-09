@@ -1,0 +1,19 @@
+# GEO Audit Studio
+
+> White-Label GEO Audit, Auto-Fix & Agency Pitch SaaS for Generative Engine Optimization (GEO).
+
+GEO Audit Studio helps marketing agencies, SEO teams, and SaaS companies measure and improve how websites are crawled, understood, and cited by AI answer engines including ChatGPT, Perplexity, Claude, and Google AI Overviews.
+
+## Core Platform
+- [Home & Free GEO Teaser Audit](https://geoauditstudio.com/): Run a 100-point GEO Readiness Audit covering AI Crawler Access, LLM Discovery Structure, Entity & Schema Markup, and Citability & Answer Density, with exportable white-label agency reports.
+
+## Free GEO Tools
+- [All Free GEO Tools](https://geoauditstudio.com/tools): Hub of free, no-signup-required Generative Engine Optimization diagnostic and generator tools.
+- [llms.txt Generator](https://geoauditstudio.com/tools/llms-txt-generator): Inspect whether a site has an existing `/llms.txt` and generate a structured `llms.txt` file from its pages.
+- [AI Bot & Crawler Checker](https://geoauditstudio.com/tools/ai-bot-checker): Check `robots.txt` access for GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, and CCBot, and get an auto-fix snippet.
+- [JSON-LD & Entity Schema Checker](https://geoauditstudio.com/tools/schema-checker): Extract JSON-LD blocks from any URL, detect `@type` entities and `sameAs` links, and identify missing `Organization`, `WebSite`, `FAQPage`, or `sameAs` markup.
+- [AI Citability Grader](https://geoauditstudio.com/tools/citability-grader): Grade either a live URL or pasted article text on direct-answer blocks (40-60 words), self-contained passages (130-170 words), statistics density, and outbound citations.
+- [GEO ROI Calculator](https://geoauditstudio.com/tools/geo-roi-calculator): Estimate agency retainer revenue and client pipeline impact from Generative Engine Optimization services.
+
+## Policies
+- [Privacy Policy](https://geoauditstudio.com/privacy): Data handling, security, and privacy commitments.
