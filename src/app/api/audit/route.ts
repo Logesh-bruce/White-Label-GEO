@@ -17,6 +17,24 @@ const auditRequestSchema = z.object({
 
 const TEASER_MAX_REQUESTS = 5;
 const TEASER_WINDOW_MS = 60 * 60 * 1000;
+const memoryTeaserLimits = new Map<
+  string,
+  { windowStart: number; count: number }
+>();
+
+function enforceMemoryTeaserRateLimit(ipHash: string): boolean {
+  const now = Date.now();
+  const entry = memoryTeaserLimits.get(ipHash);
+  if (!entry || now - entry.windowStart >= TEASER_WINDOW_MS) {
+    memoryTeaserLimits.set(ipHash, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (entry.count >= TEASER_MAX_REQUESTS) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
 
 function generatePublicSlug(): string {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
@@ -32,6 +50,10 @@ async function hashClientIp(ip: string): Promise<string> {
 }
 
 async function enforceTeaserRateLimit(ipHash: string): Promise<boolean> {
+  if (!process.env.DATABASE_URL) {
+    return enforceMemoryTeaserRateLimit(ipHash);
+  }
+
   const now = new Date();
   const windowCutoff = new Date(now.getTime() - TEASER_WINDOW_MS);
 
@@ -231,31 +253,33 @@ export async function POST(request: Request) {
   const auditId = crypto.randomUUID();
   const publicSlug = generatePublicSlug();
 
-  await db.insert(audits).values({
-    id: auditId,
-    orgId: null,
-    publicSlug,
-    targetUrl: auditResult.targetUrl,
-    domain: auditResult.domain,
-    overallScore: auditResult.overallScore,
-    pagesScanned: auditResult.pagesScanned,
-    categoryScoresJson: auditResult.categoryScores,
-    crawlerStatusJson: auditResult.crawlerStatus,
-    findingsJson: auditResult.findings,
-    autofixJson: auditResult.autofix,
-  });
-
-  await logSecurityEvent({
-    orgId: null,
-    userId: null,
-    eventType: "TEASER_AUDIT_CREATED",
-    ipAddress: clientIp,
-    metadata: {
-      auditId,
+  if (process.env.DATABASE_URL) {
+    await db.insert(audits).values({
+      id: auditId,
+      orgId: null,
+      publicSlug,
+      targetUrl: auditResult.targetUrl,
       domain: auditResult.domain,
       overallScore: auditResult.overallScore,
-    },
-  });
+      pagesScanned: auditResult.pagesScanned,
+      categoryScoresJson: auditResult.categoryScores,
+      crawlerStatusJson: auditResult.crawlerStatus,
+      findingsJson: auditResult.findings,
+      autofixJson: auditResult.autofix,
+    });
+
+    await logSecurityEvent({
+      orgId: null,
+      userId: null,
+      eventType: "TEASER_AUDIT_CREATED",
+      ipAddress: clientIp,
+      metadata: {
+        auditId,
+        domain: auditResult.domain,
+        overallScore: auditResult.overallScore,
+      },
+    });
+  }
 
   return Response.json(
     {
