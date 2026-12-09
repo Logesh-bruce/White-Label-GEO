@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Radar, Settings, LayoutDashboard } from "lucide-react";
+import { LogOut, Radar, Settings, LayoutDashboard, Users } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
 
 export function Navbar() {
@@ -54,6 +54,13 @@ export function Navbar() {
                 <Link href="/dashboard" className={navLinkClass("/dashboard")}>
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/leads"
+                  className={navLinkClass("/dashboard/leads")}
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  Leads &amp; Widget
                 </Link>
                 <Link
                   href="/dashboard/settings"

@@ -69,6 +69,18 @@ export type CitationResult = {
 
 export type SecurityLogMetadata = Record<string, unknown>;
 
+export type AuditDiffSummary = {
+  previousScore: number;
+  newScore: number;
+  scoreDelta: number;
+  fixedBots: string[];
+  fixedSchemas: string[];
+  llmsTxtFixed: boolean;
+  verifiedAt: string;
+};
+
+export type LeadStatus = "new" | "contacted" | "closed";
+
 /**
  * Better Auth: Users table (includes `marketing_consent` for India DPDP compliance).
  */
@@ -297,6 +309,8 @@ export const audits = pgTable(
     citationResultsJson: jsonb("citation_results_json").$type<
       CitationResult[]
     >(),
+    previousAuditId: text("previous_audit_id"),
+    diffSummaryJson: jsonb("diff_summary_json").$type<AuditDiffSummary>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -351,6 +365,66 @@ export const securityLogs = pgTable(
   ]
 );
 
+/**
+ * Prospect view and engagement tracking for shared GEO audit reports.
+ */
+export const auditViews = pgTable(
+  "audit_views",
+  {
+    id: text("id").primaryKey(),
+    auditId: text("audit_id")
+      .notNull()
+      .references(() => audits.id, { onDelete: "cascade" }),
+    orgId: text("org_id").references(() => organizations.id, {
+      onDelete: "set null",
+    }),
+    viewerIpHash: text("viewer_ip_hash").notNull(),
+    userAgent: text("user_agent"),
+    durationSeconds: integer("duration_seconds").notNull().default(0),
+    ctaClicked: boolean("cta_clicked").notNull().default(false),
+    viewedAt: timestamp("viewed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("audit_views_audit_id_idx").on(table.auditId),
+    index("audit_views_audit_ip_viewed_idx").on(
+      table.auditId,
+      table.viewerIpHash,
+      table.viewedAt
+    ),
+    index("audit_views_org_id_idx").on(table.orgId),
+  ]
+);
+
+/**
+ * Inbound prospect leads captured via embeddable agency audit widgets.
+ */
+export const widgetLeads = pgTable(
+  "widget_leads",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    prospectEmail: text("prospect_email").notNull(),
+    prospectName: text("prospect_name"),
+    targetUrl: text("target_url").notNull(),
+    auditId: text("audit_id")
+      .notNull()
+      .references(() => audits.id, { onDelete: "cascade" }),
+    overallScore: integer("overall_score").notNull(),
+    status: text("status").$type<LeadStatus>().notNull().default("new"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("widget_leads_org_id_idx").on(table.orgId),
+    index("widget_leads_created_at_idx").on(table.createdAt),
+  ]
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Organization = typeof organizations.$inferSelect;
@@ -365,3 +439,7 @@ export type Audit = typeof audits.$inferSelect;
 export type NewAudit = typeof audits.$inferInsert;
 export type TeaserRateLimit = typeof teaserRateLimits.$inferSelect;
 export type SecurityLog = typeof securityLogs.$inferSelect;
+export type AuditView = typeof auditViews.$inferSelect;
+export type NewAuditView = typeof auditViews.$inferInsert;
+export type WidgetLead = typeof widgetLeads.$inferSelect;
+export type NewWidgetLead = typeof widgetLeads.$inferInsert;

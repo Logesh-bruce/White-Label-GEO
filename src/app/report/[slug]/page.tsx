@@ -16,6 +16,8 @@ import {
 } from "@/components/ScoreGauge";
 import { CrawlerMatrix } from "@/components/CrawlerMatrix";
 import { PrintReportButton } from "@/components/PrintReportButton";
+import { ReportTrackerBeacon } from "@/components/ReportTrackerBeacon";
+import { VerifyProofCard } from "@/components/VerifyProofCard";
 
 function ReportFindingBadge({
   severity,
@@ -60,6 +62,10 @@ async function ReportContent({
 }) {
   const { slug } = await params;
 
+  if (!process.env.DATABASE_URL) {
+    notFound();
+  }
+
   const [row] = await db
     .select({
       audit: audits,
@@ -87,6 +93,7 @@ async function ReportContent({
 
   return (
     <div className="print-sheet min-h-screen bg-slate-950 text-slate-100">
+      <ReportTrackerBeacon slug={slug} />
       {/* Top White-Label / Report Bar */}
       <header
         className="print-card border-b border-slate-800 bg-slate-900/90"
@@ -126,6 +133,7 @@ async function ReportContent({
                 href={org.brandCtaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-report-cta="true"
                 className="no-print inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: accentColor }}
               >
@@ -164,6 +172,10 @@ async function ReportContent({
             />
           </div>
         </section>
+
+        {audit.diffSummaryJson && (
+          <VerifyProofCard diff={audit.diffSummaryJson} />
+        )}
 
         {/* 4 Category Scores */}
         <section className="space-y-3">
@@ -281,6 +293,7 @@ async function ReportContent({
                 href={org.brandCtaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-report-cta="true"
                 className="no-print mt-3 inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 text-xs font-semibold text-white"
                 style={{ backgroundColor: accentColor }}
               >

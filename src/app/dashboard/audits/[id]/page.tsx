@@ -6,13 +6,18 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   ExternalLink,
+  Eye,
   FileCode2,
   Loader2,
   Lock,
+  MousePointerClick,
+  RefreshCw,
   Search,
   Share2,
   ShieldAlert,
@@ -24,6 +29,7 @@ import {
   OverallScoreGauge,
 } from "@/components/ScoreGauge";
 import { CrawlerMatrix } from "@/components/CrawlerMatrix";
+import { VerifyProofCard } from "@/components/VerifyProofCard";
 import type {
   Audit,
   AuditFinding,
@@ -34,6 +40,20 @@ import type {
 interface CompetitorSummary {
   domain: string;
   citations: number;
+}
+
+interface AuditAnalytics {
+  totalViews: number;
+  avgDurationSeconds: number;
+  ctaClicks: number;
+  lastOpenedAt: string | null;
+}
+
+function formatDuration(totalSeconds: number): string {
+  const safe = Math.max(0, Math.round(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}m ${secs}s`;
 }
 
 function FindingSeverityBadge({
@@ -81,8 +101,13 @@ function AuditDetailContent({
   const router = useRouter();
 
   const [audit, setAudit] = useState<Audit | null>(null);
+  const [analytics, setAnalytics] = useState<AuditAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Verify fixes re-scan
+  const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   // Auto-fix tabs
   const [activeArtifactIdx, setActiveArtifactIdx] = useState(0);
@@ -119,6 +144,9 @@ function AuditDetailContent({
         if (active && json?.audit) {
           const loaded = json.audit as Audit;
           setAudit(loaded);
+          if (json?.analytics) {
+            setAnalytics(json.analytics as AuditAnalytics);
+          }
           if (loaded.rewritesJson) setRewrites(loaded.rewritesJson);
           if (loaded.citationResultsJson)
             setCitations(loaded.citationResultsJson);
@@ -156,6 +184,34 @@ function AuditDetailContent({
       // ignore
     }
     window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const handleVerifyFixes = async () => {
+    if (!audit) return;
+    setVerifying(true);
+    setVerifyError(null);
+
+    try {
+      const res = await fetch(`/api/audits/${audit.id}/verify`, {
+        method: "POST",
+      });
+      if (res.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      const json = await res.json();
+      if (!res.ok) {
+        setVerifyError(json?.error || "Failed to re-scan and verify fixes.");
+        return;
+      }
+      if (json?.audit?.id) {
+        router.push(`/dashboard/audits/${json.audit.id}`);
+      }
+    } catch {
+      setVerifyError("Network error while verifying fixes.");
+    } finally {
+      setVerifying(false);
+    }
   };
 
   const handleGenerateRewrites = async () => {
@@ -307,12 +363,86 @@ function AuditDetailContent({
                     <span>Preview PDF / Public View</span>
                     <ExternalLink className="h-3 w-3" />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={handleVerifyFixes}
+                    disabled={verifying}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    {verifying ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Verifying Fixes...</span>
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Re-Scan &amp; Verify Fixes</span>
+                      </>
+                    )}
+                  </button>
                 </div>
+                {verifyError && (
+                  <div className="mt-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                    {verifyError}
+                  </div>
+                )}
               </div>
               <div className="shrink-0">
                 <OverallScoreGauge score={audit.overallScore} />
               </div>
             </div>
+
+            {audit.diffSummaryJson && (
+              <VerifyProofCard diff={audit.diffSummaryJson} />
+            )}
+
+            {/* Pitch Report Analytics */}
+            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <BarChart3 className="h-4 w-4 text-indigo-400" />
+                  <span>Pitch Report Analytics</span>
+                </h2>
+                <span className="text-xs text-slate-400">
+                  Last opened:{" "}
+                  <span className="font-medium text-slate-200">
+                    {analytics?.lastOpenedAt
+                      ? new Date(analytics.lastOpenedAt).toLocaleString()
+                      : "Not opened yet"}
+                  </span>
+                </span>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <Eye className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>Total Views</span>
+                  </div>
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-white">
+                    {analytics?.totalViews ?? 0}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <Clock className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>Avg Time Spent</span>
+                  </div>
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-white">
+                    {formatDuration(analytics?.avgDurationSeconds ?? 0)}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <MousePointerClick className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>CTA Clicks</span>
+                  </div>
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-white">
+                    {analytics?.ctaClicks ?? 0}
+                  </div>
+                </div>
+              </div>
+            </section>
 
             {/* Category Scores */}
             <section>

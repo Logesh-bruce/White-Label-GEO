@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { audits } from "@/db/schema";
+import { audits, auditViews } from "@/db/schema";
 import { requireOrgSession } from "@/lib/api-auth";
 
 export async function GET(
@@ -27,5 +27,32 @@ export async function GET(
     return Response.json({ error: "Audit not found" }, { status: 404 });
   }
 
-  return Response.json({ audit }, { status: 200 });
+  const [stats] = await db
+    .select({
+      totalViews: sql<number>`count(*)::int`,
+      avgDurationSeconds: sql<number>`coalesce(round(avg(${auditViews.durationSeconds}))::int, 0)`,
+      ctaClicks: sql<number>`coalesce(sum(case when ${auditViews.ctaClicked} then 1 else 0 end)::int, 0)`,
+      lastOpenedAt: sql<Date | string | null>`max(${auditViews.viewedAt})`,
+    })
+    .from(auditViews)
+    .where(eq(auditViews.auditId, audit.id));
+
+  const lastOpenedAtValue = stats?.lastOpenedAt
+    ? stats.lastOpenedAt instanceof Date
+      ? stats.lastOpenedAt.toISOString()
+      : String(stats.lastOpenedAt)
+    : null;
+
+  return Response.json(
+    {
+      audit,
+      analytics: {
+        totalViews: Number(stats?.totalViews ?? 0),
+        avgDurationSeconds: Number(stats?.avgDurationSeconds ?? 0),
+        ctaClicks: Number(stats?.ctaClicks ?? 0),
+        lastOpenedAt: lastOpenedAtValue,
+      },
+    },
+    { status: 200 }
+  );
 }
