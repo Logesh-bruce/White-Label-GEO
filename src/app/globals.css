@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --surface-canvas: #090d16;
-  --surface-panel: #0f1523;
-  --surface-elevated: #141c2e;
-  --border-hairline: rgba(148, 163, 184, 0.14);
+  --surface-canvas: #FBF1EA;
+  --surface-panel: #FFFFFF;
+  --surface-elevated: #FAF0E8;
+  --border-hairline: #111111;
   --background: var(--surface-canvas);
-  --foreground: #f1f5f9;
+  --foreground: #111111;
 }
 
 @theme inline {
@@ -14,6 +14,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
 html {
@@ -31,9 +32,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
 ::selection {
-  background: rgba(99, 102, 241, 0.28);
-  color: #e0e7ff;
+  background: rgba(247, 185, 40, 0.45);
+  color: #111111;
 }
 
 @page {

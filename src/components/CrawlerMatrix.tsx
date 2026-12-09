@@ -8,46 +8,46 @@ export function CrawlerMatrix({
 }) {
   if (!crawlers || crawlers.length === 0) {
     return (
-      <div className="print-card rounded-lg border border-slate-800/90 bg-[#0f1523] p-4 text-sm text-slate-400">
+      <div className="print-card rounded-lg border border-[#111111] bg-[#FFFFFF] p-4 text-sm text-[#52525B]">
         No AI crawler directives detected.
       </div>
     );
   }
 
   return (
-    <div className="print-card overflow-hidden rounded-lg border border-slate-800/90 bg-[#0f1523]">
+    <div className="print-card overflow-hidden rounded-lg border border-[#111111] bg-[#FFFFFF]">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-800/90 bg-[#141c2e] text-[11px] font-semibold uppercase tracking-wider text-slate-400 print:bg-slate-100 print:border-slate-300 print-text-muted">
+          <thead className="border-b border-[#111111] bg-[#FAF0E8] text-[11px] font-bold uppercase tracking-wider text-[#111111] print:bg-slate-100 print:border-slate-300 print-text-muted">
             <tr>
               <th className="px-4 py-2.5">AI Crawler</th>
               <th className="px-4 py-2.5">Access Status</th>
               <th className="px-4 py-2.5">Matched Rule</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70 print:divide-slate-200">
+          <tbody className="divide-y divide-[#111111]/15 print:divide-slate-200">
             {crawlers.map((entry) => (
               <tr
                 key={entry.crawler}
-                className="hover:bg-slate-800/25 transition-colors"
+                className="hover:bg-[#FAF0E8]/60 transition-colors"
               >
-                <td className="px-4 py-2.5 font-mono text-xs font-medium text-slate-100 print-text-dark">
+                <td className="px-4 py-2.5 font-mono text-xs font-semibold text-[#111111] print-text-dark">
                   {entry.crawler}
                 </td>
                 <td className="px-4 py-2.5">
                   {entry.allowed ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400 print:border-emerald-300 print:bg-emerald-50 print:text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-700 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 print:border-emerald-300 print:bg-emerald-50 print:text-emerald-700">
                       <CheckCircle2 className="h-3 w-3" />
                       Allowed
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-400 print:border-rose-300 print:bg-rose-50 print:text-rose-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-700 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-800 print:border-rose-300 print:bg-rose-50 print:text-rose-700">
                       <XCircle className="h-3 w-3" />
                       Blocked
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-2.5 font-mono text-xs text-slate-400 print-text-muted">
+                <td className="px-4 py-2.5 font-mono text-xs text-[#52525B] print-text-muted">
                   {entry.rule || "Default allow"}
                 </td>
               </tr>

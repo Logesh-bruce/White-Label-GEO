@@ -61,13 +61,13 @@ export function AiBotCheckerClient() {
 
   return (
     <div className="space-y-8">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+      <div className="rounded-xl border-2 border-[#111111] bg-[#FFFFFF] p-6 shadow-[4px_4px_0px_#111111]">
         <form
           onSubmit={handleSubmit}
           className="flex flex-col gap-3 sm:flex-row sm:items-center"
         >
           <div className="relative flex-1">
-            <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]" />
             <input
               type="text"
               value={urlInput}
@@ -75,13 +75,13 @@ export function AiBotCheckerClient() {
               placeholder="https://yourclient.com"
               aria-label="Target website URL"
               disabled={loading}
-              className="h-12 w-full rounded-lg border border-slate-800 bg-slate-950 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-60"
+              className="h-12 w-full rounded-lg border border-[#111111] bg-[#FAF0E8]/50 pl-10 pr-4 font-mono text-sm text-[#111111] placeholder:text-[#52525B]/60 focus:border-[#A8382B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-1 focus:ring-[#A8382B] disabled:opacity-60"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#111111] bg-[#A8382B] px-6 text-sm font-semibold text-white hover:bg-[#8F2E23] disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
           >
             {loading ? (
               <>
@@ -98,7 +98,7 @@ export function AiBotCheckerClient() {
         </form>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+          <div className="mt-4 rounded-lg border border-rose-700 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
             {error}
           </div>
         )}
@@ -106,31 +106,31 @@ export function AiBotCheckerClient() {
 
       {result && scoreBand && (
         <div className="space-y-6">
-          <div className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border-2 border-[#111111] bg-[#FFFFFF] p-6 shadow-[4px_4px_0px_#111111] sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
-                <Bot className="h-4 w-4 text-indigo-400" />
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8382B]">
+                <Bot className="h-4 w-4" />
                 <span>AI Crawler Access Score</span>
               </div>
-              <h2 className="mt-1 text-xl font-bold text-white">
+              <h2 className="mt-1 text-xl font-bold text-[#111111]">
                 {result.domain}
               </h2>
-              <p className="mt-0.5 text-xs font-mono text-slate-400 break-all">
+              <p className="mt-0.5 text-xs font-mono text-[#52525B] break-all">
                 {result.targetUrl}
               </p>
             </div>
 
             <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
-                <div className="text-3xl font-bold tabular-nums text-white">
+                <div className="text-3xl font-bold tabular-nums text-[#111111]">
                   {Math.round(result.score)}
-                  <span className="text-base font-normal text-slate-500">
+                  <span className="text-base font-normal text-[#52525B]">
                     {" "}
                     / 25
                   </span>
                 </div>
                 <span
-                  className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${scoreBand.badge}`}
+                  className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${scoreBand.badge}`}
                 >
                   {scoreBand.label}
                 </span>
@@ -139,7 +139,7 @@ export function AiBotCheckerClient() {
           </div>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#111111]">
               AI Bot Permissions (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot,
               Google-Extended, CCBot)
             </h3>
@@ -148,24 +148,24 @@ export function AiBotCheckerClient() {
 
           {result.findings.length > 0 && (
             <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#111111]">
                 Crawler Findings
               </h3>
               <div className="space-y-3">
                 {result.findings.map((finding) => (
                   <div
                     key={finding.id}
-                    className="rounded-lg border border-slate-800 bg-slate-900/60 p-4"
+                    className="rounded-lg border border-[#111111] bg-[#FFFFFF] p-4"
                   >
-                    <div className="text-sm font-semibold text-white">
+                    <div className="text-sm font-bold text-[#111111]">
                       {finding.title}
                     </div>
-                    <p className="mt-1 text-sm text-slate-300">
+                    <p className="mt-1 text-sm text-[#111111]/85">
                       {finding.description}
                     </p>
                     {finding.recommendation && (
-                      <p className="mt-2 text-xs text-slate-400">
-                        <span className="font-semibold text-slate-300">
+                      <p className="mt-2 text-xs text-[#52525B]">
+                        <span className="font-semibold text-[#111111]">
                           Fix:{" "}
                         </span>
                         {finding.recommendation}
@@ -178,14 +178,14 @@ export function AiBotCheckerClient() {
           )}
 
           {result.robotsFix && (
-            <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-              <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/80 px-4 py-2.5">
-                <span className="font-mono text-xs text-slate-300">
+            <div className="overflow-hidden rounded-xl border-2 border-[#111111] bg-[#111111] text-[#FBF1EA]">
+              <div className="flex items-center justify-between border-b border-[#FBF1EA]/15 bg-[#18181B] px-4 py-2.5">
+                <span className="font-mono text-xs font-semibold text-[#F7B928]">
                   Recommended robots.txt Snippet
                 </span>
                 <CopyButton text={result.robotsFix} label="Copy robots.txt" />
               </div>
-              <pre className="max-h-[380px] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
+              <pre className="max-h-[380px] overflow-auto p-4 font-mono text-xs leading-relaxed text-[#FBF1EA] whitespace-pre-wrap">
                 {result.robotsFix}
               </pre>
             </div>

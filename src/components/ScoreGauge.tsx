@@ -32,40 +32,40 @@ export function getScoreBand(score: number, max: number = 100) {
   if (pct >= 75) {
     return {
       label: "Strong",
-      stroke: "#10b981",
-      bar: "bg-emerald-500",
-      text: "text-emerald-400 print:text-emerald-700",
+      stroke: "#15803d",
+      bar: "bg-emerald-700",
+      text: "text-emerald-800 print:text-emerald-700",
       badge:
-        "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 print:bg-emerald-50 print:text-emerald-700 print:border-emerald-200",
+        "bg-emerald-50 text-emerald-800 border-emerald-700 print:bg-emerald-50 print:text-emerald-700 print:border-emerald-200",
     };
   }
   if (pct >= 50) {
     return {
       label: "Moderate",
-      stroke: "#6366f1",
-      bar: "bg-indigo-500",
-      text: "text-indigo-400 print:text-indigo-700",
+      stroke: "#A8382B",
+      bar: "bg-[#A8382B]",
+      text: "text-[#A8382B] print:text-[#A8382B]",
       badge:
-        "bg-indigo-500/10 text-indigo-400 border-indigo-500/20 print:bg-indigo-50 print:text-indigo-700 print:border-indigo-200",
+        "bg-[#FBF1EA] text-[#A8382B] border-[#A8382B] print:bg-[#FBF1EA] print:text-[#A8382B] print:border-[#A8382B]",
     };
   }
   if (pct >= 30) {
     return {
       label: "Needs Work",
-      stroke: "#f59e0b",
-      bar: "bg-amber-500",
-      text: "text-amber-400 print:text-amber-700",
+      stroke: "#b45309",
+      bar: "bg-[#F7B928]",
+      text: "text-amber-800 print:text-amber-700",
       badge:
-        "bg-amber-500/10 text-amber-400 border-amber-500/20 print:bg-amber-50 print:text-amber-700 print:border-amber-200",
+        "bg-[#F7B928]/25 text-[#111111] border-[#111111] print:bg-amber-50 print:text-amber-700 print:border-amber-200",
     };
   }
   return {
     label: "Critical",
-    stroke: "#f43f5e",
-    bar: "bg-rose-500",
-    text: "text-rose-400 print:text-rose-700",
+    stroke: "#be123c",
+    bar: "bg-rose-700",
+    text: "text-rose-800 print:text-rose-700",
     badge:
-      "bg-rose-500/10 text-rose-400 border-rose-500/20 print:bg-rose-50 print:text-rose-700 print:border-rose-200",
+      "bg-rose-50 text-rose-800 border-rose-700 print:bg-rose-50 print:text-rose-700 print:border-rose-200",
   };
 }
 
@@ -103,7 +103,7 @@ export function OverallScoreGauge({
             fill="none"
             stroke="currentColor"
             strokeWidth={strokeWidth}
-            className="text-slate-800/90 print:text-slate-200"
+            className="text-[#FAF0E8] print:text-slate-200"
           />
           <circle
             cx={size / 2}
@@ -118,16 +118,16 @@ export function OverallScoreGauge({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-bold tracking-tight tabular-nums text-white print-text-dark">
+          <span className="text-3xl font-bold tracking-tight tabular-nums text-[#111111] print-text-dark">
             {clamped}
           </span>
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400 print-text-muted">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#52525B] print-text-muted">
             / 100
           </span>
         </div>
       </div>
       <span
-        className={`mt-2.5 inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-medium tracking-wide ${band.badge}`}
+        className={`mt-2.5 inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${band.badge}`}
       >
         {band.label} Readiness
       </span>
@@ -151,27 +151,27 @@ export function CategoryScoreGrid({
         return (
           <div
             key={cat.key}
-            className="print-card rounded-lg border border-slate-800/90 bg-[#0f1523] p-4"
+            className="print-card rounded-lg border border-[#111111] bg-[#FFFFFF] p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold tracking-tight text-slate-100 print-text-dark">
+                <h3 className="text-sm font-bold tracking-tight text-[#111111] print-text-dark">
                   {cat.label}
                 </h3>
-                <p className="mt-1 text-xs leading-snug text-slate-400 print-text-muted">
+                <p className="mt-1 text-xs leading-snug text-[#52525B] print-text-muted">
                   {cat.description}
                 </p>
               </div>
               <div className="shrink-0 text-right tabular-nums">
-                <span className="text-lg font-bold text-white print-text-dark">
+                <span className="text-lg font-bold text-[#111111] print-text-dark">
                   {val}
                 </span>
-                <span className="font-mono text-xs text-slate-500 print-text-muted">
+                <span className="font-mono text-xs text-[#52525B] print-text-muted">
                   /25
                 </span>
               </div>
             </div>
-            <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90 print:bg-slate-200">
+            <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full border border-[#111111]/20 bg-[#FAF0E8] print:bg-slate-200">
               <div
                 className={`h-full rounded-full ${band.bar}`}
                 style={{ width: `${pct}%` }}

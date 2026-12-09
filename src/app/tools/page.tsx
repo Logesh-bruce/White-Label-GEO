@@ -93,7 +93,7 @@ const HUB_FAQS = [
 
 export default function ToolsHubPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#090d16] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#FBF1EA] text-[#111111]">
       <JsonLdScript
         name="Free GEO Tools Hub — GEO Audit Studio"
         description="Suite of five free Generative Engine Optimization tools for SEO agencies and marketers."
@@ -105,15 +105,17 @@ export default function ToolsHubPage() {
       <main className="flex-1 py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
           <div className="max-w-3xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-indigo-400">
+            <span className="inline-block -rotate-1 rounded-md border border-[#111111] bg-[#F7B928] px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#111111]">
               FREE AGENCY UTILITY SUITE
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+            </span>
+            <h1 className="font-display mt-4 text-4xl font-extrabold uppercase tracking-tight text-[#111111] sm:text-5xl sm:leading-[1.02]">
               Free Generative Engine Optimization (GEO) Tools
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-slate-400">
+            <p className="mt-3 text-base leading-relaxed text-[#52525B]">
               Diagnose specific AI search bottlenecks in seconds—from{" "}
-              <code className="font-mono text-slate-200">/llms.txt</code>{" "}
+              <code className="rounded border border-[#111111]/20 bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-sm text-[#111111]">
+                /llms.txt
+              </code>{" "}
               generation and bot crawlability to JSON-LD entity graphs and
               content citability.
             </p>
@@ -126,35 +128,35 @@ export default function ToolsHubPage() {
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-800/90 bg-[#0f1523] p-6 hover:border-indigo-500/50 hover:bg-[#141c2e]/70 transition-colors"
+                  className="group flex h-full flex-col justify-between rounded-xl border-2 border-[#111111] bg-[#FFFFFF] p-6 hover:bg-[#FAF0E8] hover:shadow-[4px_4px_0px_#111111] transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-[#090d16] text-indigo-400 group-hover:border-indigo-500/40 transition-colors">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#111111] bg-[#FAF0E8] text-[#A8382B] group-hover:bg-[#111111] group-hover:text-[#FBF1EA] transition-colors">
                           <Icon className="h-4 w-4" />
                         </span>
-                        <span className="font-mono text-xs font-medium text-slate-500">
+                        <span className="font-mono text-xs font-bold text-[#52525B]">
                           {tool.index}
                         </span>
                       </div>
-                      <span className="rounded-md border border-slate-800 bg-[#141c2e] px-2 py-0.5 font-mono text-[11px] font-medium text-slate-300">
+                      <span className="rounded-md border border-[#111111] bg-[#F7B928] px-2 py-0.5 font-mono text-[11px] font-bold text-[#111111]">
                         {tool.badge}
                       </span>
                     </div>
-                    <h2 className="mt-4 text-lg font-semibold tracking-tight text-white group-hover:text-indigo-300 transition-colors">
+                    <h2 className="mt-4 text-lg font-bold tracking-tight text-[#111111] group-hover:text-[#A8382B] transition-colors">
                       {tool.title}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                    <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                       {tool.description}
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-800/80 pt-4 text-xs">
-                    <span className="font-medium text-slate-300">
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#111111]/15 pt-4 text-xs">
+                    <span className="font-semibold text-[#111111]">
                       {tool.valueProp}
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-indigo-400 group-hover:translate-x-0.5 transition-transform" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[#A8382B] group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
               );

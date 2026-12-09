@@ -40,18 +40,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#FBF1EA] text-[#111111]">
       <Navbar />
 
       <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8">
+        <div className="w-full max-w-md rounded-xl border-2 border-[#111111] bg-[#FFFFFF] p-6 shadow-[4px_4px_0px_#111111] sm:p-8">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-600 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#111111] text-[#FBF1EA]">
               <Radar className="h-4 w-4" />
             </span>
             <div>
-              <h1 className="text-lg font-bold text-white">Sign in to your workspace</h1>
-              <p className="text-xs text-slate-400">
+              <h1 className="text-lg font-bold text-[#111111]">
+                Sign in to your workspace
+              </h1>
+              <p className="text-xs text-[#52525B]">
                 Access your GEO audits, auto-fixes, and white-label reports.
               </p>
             </div>
@@ -61,7 +63,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-400"
+                className="block text-xs font-bold uppercase tracking-wider text-[#111111]"
               >
                 Work Email
               </label>
@@ -73,14 +75,14 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@agency.com"
-                className="mt-1.5 h-10 w-full rounded-md border border-slate-800 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1.5 h-10 w-full rounded-md border border-[#111111] bg-[#FAF0E8]/50 px-3 text-sm text-[#111111] placeholder:text-[#52525B]/60 focus:border-[#A8382B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-1 focus:ring-[#A8382B]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-400"
+                className="block text-xs font-bold uppercase tracking-wider text-[#111111]"
               >
                 Password
               </label>
@@ -92,12 +94,12 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1.5 h-10 w-full rounded-md border border-slate-800 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1.5 h-10 w-full rounded-md border border-[#111111] bg-[#FAF0E8]/50 px-3 text-sm text-[#111111] placeholder:text-[#52525B]/60 focus:border-[#A8382B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-1 focus:ring-[#A8382B]"
               />
             </div>
 
             {error && (
-              <div className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <div className="rounded-md border border-rose-700 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
                 {error}
               </div>
             )}
@@ -105,16 +107,19 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-[#111111] bg-[#A8382B] px-4 text-sm font-semibold text-white hover:bg-[#8F2E23] disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{loading ? "Signing in..." : "Sign in"}</span>
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-400">
+          <p className="mt-6 text-center text-xs text-[#52525B]">
             Don&apos;t have a workspace?{" "}
-            <Link href="/signup" className="font-medium text-indigo-400 hover:text-indigo-300">
+            <Link
+              href="/signup"
+              className="font-semibold text-[#A8382B] underline underline-offset-2 hover:text-[#8F2E23]"
+            >
               Create one free
             </Link>
           </p>

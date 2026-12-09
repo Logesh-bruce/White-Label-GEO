@@ -29,12 +29,12 @@ export function CopyButton({
       type="button"
       onClick={handleCopy}
       disabled={!text}
-      className={`inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white disabled:opacity-50 transition-colors cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border border-[#FBF1EA]/30 bg-[#111111] px-3 py-1.5 text-xs font-semibold text-[#FBF1EA] hover:bg-[#FBF1EA]/15 hover:text-white disabled:opacity-50 transition-colors cursor-pointer ${className}`}
     >
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="text-emerald-300">Copied</span>
+          <Check className="h-3.5 w-3.5 text-[#F7B928]" />
+          <span className="text-[#F7B928]">Copied</span>
         </>
       ) : (
         <>

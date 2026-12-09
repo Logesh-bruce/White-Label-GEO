@@ -65,7 +65,7 @@ function FindingSeverityBadge({
 }) {
   if (severity === "critical") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium uppercase text-rose-400">
+      <span className="inline-flex items-center gap-1 rounded-sm border border-[#111111] bg-rose-100 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-rose-900">
         <ShieldAlert className="h-3 w-3" />
         Critical
       </span>
@@ -73,7 +73,7 @@ function FindingSeverityBadge({
   }
   if (severity === "warning") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium uppercase text-amber-400">
+      <span className="inline-flex items-center gap-1 rounded-sm border border-[#111111] bg-[#F7B928] px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-[#111111]">
         <AlertTriangle className="h-3 w-3" />
         Warning
       </span>
@@ -81,14 +81,14 @@ function FindingSeverityBadge({
   }
   if (severity === "pass") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium uppercase text-emerald-400">
+      <span className="inline-flex items-center gap-1 rounded-sm border border-[#111111] bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-emerald-900">
         <CheckCircle2 className="h-3 w-3" />
         Pass
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase text-slate-300">
+    <span className="inline-flex items-center rounded-sm border border-[#111111] bg-[#FAF0E8] px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-[#111111]">
       Info
     </span>
   );
@@ -300,14 +300,14 @@ function AuditDetailContent({
   const activeArtifact = artifacts[activeArtifactIdx] ?? null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#FBF1EA] text-[#111111]">
       <Navbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 space-y-8">
         <div>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#555555] hover:text-[#A8382B] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Workspace</span>
@@ -315,47 +315,47 @@ function AuditDetailContent({
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-24 text-sm text-slate-400">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-indigo-400" />
+          <div className="flex items-center justify-center py-24 text-sm text-[#555555]">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#A8382B]" />
             Loading audit details...
           </div>
         ) : error || !audit ? (
-          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
+          <div className="rounded-md border border-[#111111] bg-rose-50 p-4 text-sm font-medium text-rose-800">
             {error || "Audit not found."}
           </div>
         ) : (
           <>
             {/* Audit Header */}
-            <div className="flex flex-col gap-6 rounded-lg border border-slate-800/90 bg-[#0f1523] p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-6 rounded-md border border-[#111111] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#555555]">
                   <span className="font-mono tabular-nums">
                     {new Date(audit.createdAt).toLocaleString()}
                   </span>
-                  <span className="text-slate-600">/</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="text-[#111111]/30">/</span>
+                  <span className="font-mono font-semibold tabular-nums text-[#111111]">
                     {audit.pagesScanned} pages scanned
                   </span>
-                  <span className="text-slate-600">/</span>
-                  <span className="font-mono text-slate-500">
+                  <span className="text-[#111111]/30">/</span>
+                  <span className="font-mono text-[#555555]">
                     /{audit.publicSlug}
                   </span>
                 </div>
-                <h1 className="text-2xl font-bold tracking-tight text-white">
+                <h1 className="font-display text-3xl font-bold tracking-tight text-[#111111]">
                   {audit.domain}
                 </h1>
-                <p className="text-xs font-mono text-slate-400 break-all">
+                <p className="text-xs font-mono text-[#555555] break-all">
                   {audit.targetUrl}
                 </p>
                 <div className="pt-2 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleShareReport}
-                    className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-md border border-[#111111] bg-[#111111] px-3.5 py-2 text-xs font-semibold text-[#FBF1EA] hover:bg-[#2a2a2a] transition-colors cursor-pointer"
                   >
                     {copiedShareUrl ? (
                       <>
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5 text-[#F7B928]" />
                         <span>Link Copied &amp; Opened</span>
                       </>
                     ) : (
@@ -369,7 +369,7 @@ function AuditDetailContent({
                   <Link
                     href={`/report/${audit.publicSlug}`}
                     target="_blank"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/90 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-[#FAF0E8] px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-[#FBF1EA] transition-colors"
                   >
                     <span>Preview PDF / Public View</span>
                     <ExternalLink className="h-3 w-3" />
@@ -378,7 +378,7 @@ function AuditDetailContent({
                     type="button"
                     onClick={handleVerifyFixes}
                     disabled={verifying}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#A8382B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#8F2E23] disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
                   >
                     {verifying ? (
                       <>
@@ -394,7 +394,7 @@ function AuditDetailContent({
                   </button>
                 </div>
                 {verifyError && (
-                  <div className="mt-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  <div className="mt-2 rounded-md border border-[#111111] bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
                     {verifyError}
                   </div>
                 )}
@@ -409,15 +409,15 @@ function AuditDetailContent({
             )}
 
             {/* Pitch Report Analytics */}
-            <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+            <section className="rounded-md border border-[#111111] bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <BarChart3 className="h-4 w-4 text-indigo-400" />
+                <h2 className="font-display flex items-center gap-2 text-base font-bold text-[#111111]">
+                  <BarChart3 className="h-4 w-4 text-[#A8382B]" />
                   <span>Pitch Report Analytics</span>
                 </h2>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#555555]">
                   Last opened:{" "}
-                  <span className="font-mono tabular-nums text-slate-200">
+                  <span className="font-mono font-semibold tabular-nums text-[#111111]">
                     {analytics?.lastOpenedAt
                       ? new Date(analytics.lastOpenedAt).toLocaleString()
                       : "Not opened yet"}
@@ -425,30 +425,30 @@ function AuditDetailContent({
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-md border border-slate-800/90 bg-slate-950 p-4">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-                    <Eye className="h-3.5 w-3.5 text-indigo-400" />
+                <div className="rounded-md border border-[#111111] bg-[#FAF0E8] p-4">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
+                    <Eye className="h-3.5 w-3.5 text-[#A8382B]" />
                     <span>Total Views</span>
                   </div>
-                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-white">
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-[#111111]">
                     {analytics?.totalViews ?? 0}
                   </div>
                 </div>
-                <div className="rounded-md border border-slate-800/90 bg-slate-950 p-4">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-                    <Clock className="h-3.5 w-3.5 text-indigo-400" />
+                <div className="rounded-md border border-[#111111] bg-[#FAF0E8] p-4">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
+                    <Clock className="h-3.5 w-3.5 text-[#A8382B]" />
                     <span>Avg Time Spent</span>
                   </div>
-                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-white">
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-[#111111]">
                     {formatDuration(analytics?.avgDurationSeconds ?? 0)}
                   </div>
                 </div>
-                <div className="rounded-md border border-slate-800/90 bg-slate-950 p-4">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-                    <MousePointerClick className="h-3.5 w-3.5 text-indigo-400" />
+                <div className="rounded-md border border-[#111111] bg-[#FAF0E8] p-4">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
+                    <MousePointerClick className="h-3.5 w-3.5 text-[#A8382B]" />
                     <span>CTA Clicks</span>
                   </div>
-                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-white">
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-[#111111]">
                     {analytics?.ctaClicks ?? 0}
                   </div>
                 </div>
@@ -456,7 +456,7 @@ function AuditDetailContent({
             </section>
 
             {/* Progressive Disclosure Horizontal Tabs */}
-            <div className="border-b border-slate-800">
+            <div className="border-b border-[#111111]">
               <nav
                 aria-label="Audit detail sections"
                 className="-mb-px flex flex-wrap gap-1 sm:gap-2"
@@ -464,15 +464,15 @@ function AuditDetailContent({
                 <button
                   type="button"
                   onClick={() => setActiveSection("overview")}
-                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                     activeSection === "overview"
-                      ? "border-indigo-500 text-white"
-                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-[#A8382B] bg-white text-[#111111] border-t border-x border-t-[#111111] border-x-[#111111] rounded-t-md"
+                      : "border-transparent text-[#555555] hover:text-[#111111]"
                   }`}
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   <span>Overview &amp; Findings</span>
-                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                  <span className="rounded-sm border border-[#111111] bg-[#F7B928] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#111111]">
                     {audit.findingsJson.length}
                   </span>
                 </button>
@@ -480,15 +480,15 @@ function AuditDetailContent({
                 <button
                   type="button"
                   onClick={() => setActiveSection("autofix")}
-                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                     activeSection === "autofix"
-                      ? "border-indigo-500 text-white"
-                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-[#A8382B] bg-white text-[#111111] border-t border-x border-t-[#111111] border-x-[#111111] rounded-t-md"
+                      : "border-transparent text-[#555555] hover:text-[#111111]"
                   }`}
                 >
                   <FileCode2 className="h-3.5 w-3.5" />
                   <span>Auto-Fix Snippets</span>
-                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                  <span className="rounded-sm border border-[#111111] bg-[#FAF0E8] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#111111]">
                     {artifacts.length}
                   </span>
                 </button>
@@ -496,16 +496,16 @@ function AuditDetailContent({
                 <button
                   type="button"
                   onClick={() => setActiveSection("rewrites")}
-                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                     activeSection === "rewrites"
-                      ? "border-indigo-500 text-white"
-                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-[#A8382B] bg-white text-[#111111] border-t border-x border-t-[#111111] border-x-[#111111] rounded-t-md"
+                      : "border-transparent text-[#555555] hover:text-[#111111]"
                   }`}
                 >
                   <Wand2 className="h-3.5 w-3.5" />
                   <span>AI Rewrites</span>
                   {rewrites.length > 0 && (
-                    <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                    <span className="rounded-sm border border-[#111111] bg-[#FAF0E8] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#111111]">
                       {rewrites.length}
                     </span>
                   )}
@@ -514,16 +514,16 @@ function AuditDetailContent({
                 <button
                   type="button"
                   onClick={() => setActiveSection("citations")}
-                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                     activeSection === "citations"
-                      ? "border-indigo-500 text-white"
-                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-[#A8382B] bg-white text-[#111111] border-t border-x border-t-[#111111] border-x-[#111111] rounded-t-md"
+                      : "border-transparent text-[#555555] hover:text-[#111111]"
                   }`}
                 >
                   <Search className="h-3.5 w-3.5" />
                   <span>Live Citations</span>
                   {citations.length > 0 && (
-                    <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                    <span className="rounded-sm border border-[#111111] bg-[#FAF0E8] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#111111]">
                       {citations.length}
                     </span>
                   )}
@@ -536,7 +536,7 @@ function AuditDetailContent({
               <div className="space-y-8">
                 {/* Category Scores */}
                 <section>
-                  <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <h2 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
                     Category Breakdown
                   </h2>
                   <CategoryScoreGrid scores={audit.categoryScoresJson} />
@@ -544,7 +544,7 @@ function AuditDetailContent({
 
                 {/* Crawler Matrix */}
                 <section>
-                  <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <h2 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
                     AI Crawler Access Matrix
                   </h2>
                   <CrawlerMatrix crawlers={audit.crawlerStatusJson} />
@@ -552,11 +552,11 @@ function AuditDetailContent({
 
                 {/* Full Findings List */}
                 <section>
-                  <h2 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <FileCheck2 className="h-3.5 w-3.5 text-indigo-400" />
+                  <h2 className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
+                    <FileCheck2 className="h-3.5 w-3.5 text-[#A8382B]" />
                     <span>
                       All Audit Findings{" "}
-                      <span className="font-mono tabular-nums text-slate-500">
+                      <span className="font-mono tabular-nums text-[#111111]">
                         ({audit.findingsJson.length})
                       </span>
                     </span>
@@ -565,32 +565,32 @@ function AuditDetailContent({
                     {audit.findingsJson.map((finding) => (
                       <div
                         key={finding.id}
-                        className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-4"
+                        className="rounded-md border border-[#111111] bg-white p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5">
                             <FindingSeverityBadge severity={finding.severity} />
-                            <span className="text-sm font-semibold text-white">
+                            <span className="text-sm font-bold text-[#111111]">
                               {finding.title}
                             </span>
                           </div>
-                          <span className="font-mono text-[11px] font-medium text-slate-400">
+                          <span className="font-mono text-[11px] font-semibold text-[#555555]">
                             {finding.category}
                           </span>
                         </div>
-                        <p className="mt-2 text-sm text-slate-300">
+                        <p className="mt-2 text-sm text-[#333333]">
                           {finding.description}
                         </p>
                         {finding.recommendation && (
-                          <p className="mt-2 text-xs text-slate-400">
-                            <span className="font-semibold text-slate-300">
+                          <p className="mt-2 text-xs text-[#555555]">
+                            <span className="font-bold text-[#111111]">
                               Recommendation:{" "}
                             </span>
                             {finding.recommendation}
                           </p>
                         )}
                         {finding.url && (
-                          <p className="mt-1.5 font-mono text-[11px] text-slate-500 break-all">
+                          <p className="mt-1.5 font-mono text-[11px] text-[#555555] break-all">
                             {finding.url}
                           </p>
                         )}
@@ -603,14 +603,14 @@ function AuditDetailContent({
 
             {/* Tab 2: Auto-Fix Snippets */}
             {activeSection === "autofix" && (
-              <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+              <section className="rounded-md border border-[#111111] bg-white p-5 sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-                      <FileCode2 className="h-4 w-4 text-indigo-400" />
+                    <h2 className="font-display flex items-center gap-2 text-lg font-bold text-[#111111]">
+                      <FileCode2 className="h-4 w-4 text-[#A8382B]" />
                       <span>Copy-Paste Auto-Fix Snippets</span>
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-[#555555]">
                       Deploy these generated files directly to your client&apos;s
                       domain root or HTML head.
                     </p>
@@ -619,11 +619,11 @@ function AuditDetailContent({
                     <button
                       type="button"
                       onClick={() => handleCopyArtifact(activeArtifact.content)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/90 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors self-start cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-[#FAF0E8] px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-[#FBF1EA] transition-colors self-start cursor-pointer"
                     >
                       {copiedArtifact ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 text-emerald-700" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -640,7 +640,7 @@ function AuditDetailContent({
 
                 {artifacts.length > 0 ? (
                   <>
-                    <div className="mt-4 flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+                    <div className="mt-4 flex flex-wrap gap-2 border-b border-[#111111]/20 pb-3">
                       {artifacts.map((art, idx) => (
                         <button
                           key={art.filename}
@@ -649,10 +649,10 @@ function AuditDetailContent({
                             setActiveArtifactIdx(idx);
                             setCopiedArtifact(false);
                           }}
-                          className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
+                          className={`rounded-sm border border-[#111111] px-3 py-1.5 font-mono text-xs font-semibold transition-colors cursor-pointer ${
                             idx === activeArtifactIdx
-                              ? "bg-indigo-600 text-white"
-                              : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200"
+                              ? "bg-[#111111] text-[#FBF1EA]"
+                              : "bg-[#FAF0E8] text-[#111111] hover:bg-white"
                           }`}
                         >
                           {art.filename}
@@ -662,18 +662,18 @@ function AuditDetailContent({
                     {activeArtifact && (
                       <div className="mt-4 space-y-2">
                         {activeArtifact.description && (
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-[#555555]">
                             {activeArtifact.description}
                           </p>
                         )}
-                        <pre className="max-h-96 overflow-auto rounded-md border border-slate-800/90 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
+                        <pre className="max-h-96 overflow-auto rounded-md border border-[#111111] bg-[#111111] p-4 font-mono text-xs leading-relaxed text-[#FBF1EA]">
                           {activeArtifact.content}
                         </pre>
                       </div>
                     )}
                   </>
                 ) : (
-                  <p className="mt-4 text-xs text-slate-400">
+                  <p className="mt-4 text-xs text-[#555555]">
                     No auto-fix artifacts available for this audit.
                   </p>
                 )}
@@ -682,14 +682,14 @@ function AuditDetailContent({
 
             {/* Tab 3: AI Rewrites */}
             {activeSection === "rewrites" && (
-              <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+              <section className="rounded-md border border-[#111111] bg-white p-5 sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-                      <Wand2 className="h-4 w-4 text-indigo-400" />
+                    <h2 className="font-display flex items-center gap-2 text-lg font-bold text-[#111111]">
+                      <Wand2 className="h-4 w-4 text-[#A8382B]" />
                       <span>AI Answer Capsule Rewrites</span>
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-[#555555]">
                       Rewrites weak sections into concise, citation-ready factual
                       capsules for LLM answer engines.
                     </p>
@@ -698,7 +698,7 @@ function AuditDetailContent({
                     type="button"
                     onClick={handleGenerateRewrites}
                     disabled={rewriting}
-                    className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors self-start cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-md bg-[#A8382B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#8F2E23] disabled:cursor-not-allowed disabled:opacity-60 transition-colors self-start cursor-pointer"
                   >
                     {rewriting ? (
                       <>
@@ -719,7 +719,7 @@ function AuditDetailContent({
                 </div>
 
                 {rewriteError && (
-                  <div className="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  <div className="mt-4 rounded-md border border-[#111111] bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
                     {rewriteError}
                   </div>
                 )}
@@ -729,37 +729,37 @@ function AuditDetailContent({
                     {rewrites.map((rw, idx) => (
                       <div
                         key={`${rw.section}-${idx}`}
-                        className="rounded-md border border-slate-800/90 bg-slate-950 p-4 space-y-3"
+                        className="rounded-md border border-[#111111] bg-[#FAF0E8] p-4 space-y-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-white">
+                          <span className="text-sm font-bold text-[#111111]">
                             {rw.section}
                           </span>
-                          <span className="text-xs font-mono text-slate-500 truncate max-w-xs">
+                          <span className="text-xs font-mono text-[#555555] truncate max-w-xs">
                             {rw.url}
                           </span>
                         </div>
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                          <div className="rounded-md border border-slate-800 bg-[#0f1523] p-3">
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          <div className="rounded-md border border-[#111111] bg-white p-3">
+                            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555]">
                               Original Context
                             </div>
-                            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#444444]">
                               {rw.originalText}
                             </p>
                           </div>
-                          <div className="rounded-md border border-emerald-500/25 bg-emerald-500/5 p-3">
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                          <div className="rounded-md border border-[#111111] bg-emerald-50 p-3">
+                            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-900">
                               GEO Answer Capsule
                             </div>
-                            <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#111111]">
                               {rw.rewrittenText}
                             </p>
                           </div>
                         </div>
                         {rw.rationale && (
-                          <p className="text-xs text-slate-400">
-                            <span className="font-semibold text-slate-300">
+                          <p className="text-xs text-[#444444]">
+                            <span className="font-bold text-[#111111]">
                               Why it works:{" "}
                             </span>
                             {rw.rationale}
@@ -769,11 +769,11 @@ function AuditDetailContent({
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-5 rounded-md border border-dashed border-slate-800 bg-slate-950/60 p-8 text-center">
-                    <p className="text-xs font-medium text-slate-300">
+                  <div className="mt-5 rounded-md border border-dashed border-[#111111] bg-[#FAF0E8] p-8 text-center">
+                    <p className="text-xs font-semibold text-[#111111]">
                       No answer capsule rewrites generated yet
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[#555555]">
                       Click &ldquo;Generate AI Rewrites&rdquo; above to create
                       citation-ready rewrites for weak page sections.
                     </p>
@@ -784,16 +784,16 @@ function AuditDetailContent({
 
             {/* Tab 4: Live Citations */}
             {activeSection === "citations" && (
-              <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+              <section className="rounded-md border border-[#111111] bg-white p-5 sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-                      <Search className="h-4 w-4 text-indigo-400" />
+                    <h2 className="font-display flex items-center gap-2 text-lg font-bold text-[#111111]">
+                      <Search className="h-4 w-4 text-[#A8382B]" />
                       <span>Live AI Citation &amp; Competitor Check</span>
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-[#555555]">
                       Queries Perplexity Sonar live AI search to measure whether{" "}
-                      <span className="font-mono text-slate-300">
+                      <span className="font-mono font-semibold text-[#111111]">
                         {audit.domain}
                       </span>{" "}
                       is cited and which competitor domains appear.
@@ -811,12 +811,12 @@ function AuditDetailContent({
                     onChange={(e) => setIndustryHint(e.target.value)}
                     placeholder="Optional industry hint (e.g. B2B SaaS accounting software)"
                     disabled={checkingCitations}
-                    className="h-9 flex-1 rounded-md border border-slate-800/90 bg-slate-950 px-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="h-9 flex-1 rounded-md border border-[#111111] bg-[#FAF0E8] px-3 text-xs text-[#111111] placeholder:text-[#666666] focus:border-[#A8382B] focus:bg-white focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={checkingCitations}
-                    className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-[#A8382B] px-4 text-xs font-semibold text-white hover:bg-[#8F2E23] disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
                   >
                     {checkingCitations ? (
                       <>
@@ -830,28 +830,28 @@ function AuditDetailContent({
                 </form>
 
                 {citationLocked ? (
-                  <div className="mt-4 flex flex-col gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-2.5 text-xs text-amber-200">
-                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <div className="mt-4 flex flex-col gap-3 rounded-md border border-[#111111] bg-[#F7B928]/25 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-2.5 text-xs text-[#111111]">
+                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
                       <div>
-                        <p className="font-semibold">
+                        <p className="font-bold">
                           Live Citation Checks require SOLO plan or higher
                         </p>
-                        <p className="mt-0.5 text-amber-300/80">
+                        <p className="mt-0.5 text-[#444444]">
                           {citationError}
                         </p>
                       </div>
                     </div>
                     <Link
                       href="/dashboard/settings"
-                      className="inline-flex shrink-0 items-center rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                      className="inline-flex shrink-0 items-center rounded-sm border border-[#111111] bg-[#F7B928] px-3 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#e5aa20] transition-colors"
                     >
                       View Plan Limits
                     </Link>
                   </div>
                 ) : (
                   citationError && (
-                    <div className="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                    <div className="mt-4 rounded-md border border-[#111111] bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
                       {citationError}
                     </div>
                   )
@@ -862,10 +862,10 @@ function AuditDetailContent({
                     {competitors.map((comp) => (
                       <span
                         key={comp.domain}
-                        className="inline-flex items-center gap-1.5 rounded border border-slate-700/90 bg-slate-950 px-2.5 py-1 text-xs text-slate-300"
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-[#111111] bg-[#FAF0E8] px-2.5 py-1 text-xs text-[#111111]"
                       >
-                        <span className="font-mono">{comp.domain}</span>
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-indigo-300">
+                        <span className="font-mono font-semibold">{comp.domain}</span>
+                        <span className="rounded-sm border border-[#111111] bg-[#F7B928] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#111111]">
                           {comp.citations}
                         </span>
                       </span>
@@ -874,43 +874,43 @@ function AuditDetailContent({
                 )}
 
                 {citations.length > 0 && (
-                  <div className="mt-4 overflow-hidden rounded-md border border-slate-800/90 bg-slate-950">
+                  <div className="mt-4 overflow-hidden rounded-md border border-[#111111] bg-white">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-slate-800 bg-[#0f1523] text-[11px] uppercase tracking-wider text-slate-400">
+                        <thead className="border-b border-[#111111] bg-[#111111] font-mono text-[11px] uppercase tracking-wider text-[#FBF1EA]">
                           <tr>
-                            <th className="px-4 py-2.5 font-medium">Query</th>
-                            <th className="px-4 py-2.5 font-medium">Engine</th>
-                            <th className="px-4 py-2.5 font-medium">Cited</th>
-                            <th className="px-4 py-2.5 font-medium">Sources</th>
+                            <th className="px-4 py-2.5 font-semibold">Query</th>
+                            <th className="px-4 py-2.5 font-semibold">Engine</th>
+                            <th className="px-4 py-2.5 font-semibold">Cited</th>
+                            <th className="px-4 py-2.5 font-semibold">Sources</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/80">
+                        <tbody className="divide-y divide-[#111111]/15">
                           {citations.map((c, idx) => (
-                            <tr key={`${c.query}-${idx}`}>
-                              <td className="px-4 py-2.5 font-medium text-slate-200">
+                            <tr key={`${c.query}-${idx}`} className="hover:bg-[#FAF0E8]/60">
+                              <td className="px-4 py-2.5 font-semibold text-[#111111]">
                                 {c.query}
                                 {c.snippet && (
-                                  <p className="mt-1 text-[11px] font-normal text-slate-400 line-clamp-2">
+                                  <p className="mt-1 text-[11px] font-normal text-[#555555] line-clamp-2">
                                     {c.snippet}
                                   </p>
                                 )}
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-slate-400">
+                              <td className="px-4 py-2.5 font-mono text-[#555555]">
                                 {c.engine}
                               </td>
                               <td className="px-4 py-2.5">
                                 {c.cited ? (
-                                  <span className="inline-flex items-center rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-emerald-400">
+                                  <span className="inline-flex items-center rounded-sm border border-[#111111] bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-emerald-900">
                                     Yes{c.position ? ` (#${c.position})` : ""}
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+                                  <span className="inline-flex items-center rounded-sm border border-[#111111] bg-[#FAF0E8] px-2 py-0.5 text-[11px] font-semibold text-[#555555]">
                                     Not cited
                                   </span>
                                 )}
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-[11px] text-slate-400">
+                              <td className="px-4 py-2.5 font-mono text-[11px] text-[#555555]">
                                 {c.sources && c.sources.length > 0
                                   ? c.sources.slice(0, 3).join(", ")
                                   : "—"}
@@ -939,10 +939,10 @@ export default function AuditDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 text-slate-100">
+        <div className="min-h-screen bg-[#FBF1EA] text-[#111111]">
           <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <div className="flex items-center justify-center py-24 text-sm text-slate-400">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-indigo-400" />
+            <div className="flex items-center justify-center py-24 text-sm text-[#555555]">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#A8382B]" />
               Loading audit report...
             </div>
           </main>
