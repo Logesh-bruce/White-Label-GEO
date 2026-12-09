@@ -15,10 +15,10 @@ export function getDb(): Database {
     return cachedDb;
   }
 
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.DATABASE_URL?.trim();
   if (!databaseUrl) {
     throw new Error(
-      "DATABASE_URL environment variable is not set. Configure it before executing database queries."
+      "DATABASE_URL environment variable is not set. Set it to your Neon Postgres connection string (postgresql://...?sslmode=require) in .env.local or Cloudflare environment secrets."
     );
   }
 
