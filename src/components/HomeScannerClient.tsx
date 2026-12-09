@@ -7,12 +7,11 @@ import {
   ArrowRight,
   CheckCircle2,
   FileCode2,
-  Globe,
+  FileCheck2,
   Loader2,
   Lock,
   Share2,
   ShieldAlert,
-  Sparkles,
 } from "lucide-react";
 import {
   CategoryScoreGrid,
@@ -37,6 +36,8 @@ interface TeaserAuditView {
   findings: AuditFinding[];
   teaser: boolean;
 }
+
+const EXAMPLE_DOMAINS = ["example.com", "nextjs.org"] as const;
 
 function normalizeAuditPayload(
   raw: Record<string, unknown>,
@@ -69,7 +70,7 @@ function normalizeAuditPayload(
 function SeverityBadge({ severity }: { severity: AuditFinding["severity"] }) {
   if (severity === "critical") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-rose-400">
+      <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-rose-400">
         <ShieldAlert className="h-3 w-3" />
         Critical
       </span>
@@ -77,7 +78,7 @@ function SeverityBadge({ severity }: { severity: AuditFinding["severity"] }) {
   }
   if (severity === "warning") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-amber-400">
+      <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-amber-400">
         <AlertTriangle className="h-3 w-3" />
         Warning
       </span>
@@ -85,14 +86,14 @@ function SeverityBadge({ severity }: { severity: AuditFinding["severity"] }) {
   }
   if (severity === "pass") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-emerald-400">
+      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-emerald-400">
         <CheckCircle2 className="h-3 w-3" />
         Pass
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-300">
+    <span className="inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-300">
       Info
     </span>
   );
@@ -108,9 +109,13 @@ export function HomeScannerClient() {
     e.preventDefault();
     const trimmed = urlInput.trim();
     if (!trimmed) {
-      setError("Enter a website URL to scan (e.g. https://example.com).");
+      setError("Enter a website URL to scan (e.g. example.com).");
       return;
     }
+
+    const normalizedUrl = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
 
     setLoading(true);
     setError(null);
@@ -120,7 +125,7 @@ export function HomeScannerClient() {
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: trimmed }),
+        body: JSON.stringify({ url: normalizedUrl }),
       });
 
       const data = await res.json();
@@ -140,58 +145,77 @@ export function HomeScannerClient() {
   };
 
   return (
-    <main className="flex-1">
-      {/* Hero & Scanner */}
-      <section className="border-b border-slate-800/80 bg-slate-950 py-16 sm:py-20">
+    <main className="flex-1 bg-[#090d16]">
+      {/* Hero & Command-Bar Scanner */}
+      <section className="border-b border-slate-800/80 py-16 sm:py-22">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-              <span>AI Search Readiness &amp; White-Label GEO Audits</span>
-            </div>
-            <h1 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-indigo-400">
+              GENERATIVE ENGINE OPTIMIZATION
+            </p>
+            <h1 className="mt-3.5 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl sm:leading-[1.08]">
               Audit how ChatGPT, Claude &amp; Perplexity read your client&apos;s site.
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
-              Run a live Generative Engine Optimization audit in seconds. Inspect AI crawler
+              Run a live 100-point GEO audit in seconds. Inspect AI crawler
               permissions, <code className="font-mono text-slate-200">/llms.txt</code> discovery,
               entity JSON-LD markup, and answer citability — then export white-label client pitch
               reports.
             </p>
           </div>
 
-          <form
-            onSubmit={handleScan}
-            className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <div className="relative flex-1">
-              <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <input
-                type="text"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://yourclient.com"
-                aria-label="Target website URL"
+          <form onSubmit={handleScan} className="mt-8">
+            <div className="flex flex-col gap-2.5 rounded-xl border border-slate-800/90 bg-[#0f1523] p-2 sm:flex-row sm:items-center focus-within:border-indigo-500/70 transition-colors">
+              <div className="flex flex-1 items-center min-w-0">
+                <span className="shrink-0 select-none rounded-md border border-slate-800 bg-[#141c2e] px-2.5 py-1.5 font-mono text-xs text-slate-400">
+                  https://
+                </span>
+                <input
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="yourclient.com"
+                  aria-label="Target website URL"
+                  disabled={loading}
+                  className="h-10 w-full bg-transparent px-3 font-mono text-sm text-white placeholder:text-slate-500 focus:outline-none disabled:opacity-60"
+                />
+              </div>
+              <button
+                type="submit"
                 disabled={loading}
-                className="h-12 w-full rounded-lg border border-slate-800 bg-slate-900 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-60"
-              />
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Scanning Live Site...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Run GEO Audit</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Scanning Live Site...</span>
-                </>
-              ) : (
-                <>
-                  <span>Run Free GEO Audit</span>
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </button>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>Quick-try:</span>
+              {EXAMPLE_DOMAINS.map((domain) => (
+                <button
+                  key={domain}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    setUrlInput(domain);
+                    setError(null);
+                  }}
+                  className="rounded-md border border-slate-800/90 bg-[#0f1523] px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-slate-700 hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  {domain}
+                </button>
+              ))}
+            </div>
           </form>
 
           {error && (
@@ -201,7 +225,7 @@ export function HomeScannerClient() {
           )}
 
           {loading && (
-            <div className="mt-6 flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-4 text-sm text-slate-300">
+            <div className="mt-6 flex items-center gap-3 rounded-lg border border-slate-800/90 bg-[#0f1523] px-4 py-3.5 text-sm text-slate-300">
               <Loader2 className="h-4 w-4 animate-spin text-indigo-400 shrink-0" />
               <span>
                 Crawling target pages, inspecting{" "}
@@ -216,48 +240,58 @@ export function HomeScannerClient() {
 
       {/* Live Teaser Results */}
       {result && (
-        <section className="border-b border-slate-800/80 bg-slate-950 py-12">
+        <section className="border-b border-slate-800/80 py-12">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
-            <div className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
-                  <span>Live Audit Complete</span>
-                  <span>•</span>
+            {/* Executive Score Bar */}
+            <div className="flex flex-col gap-6 rounded-xl border border-slate-800/90 bg-[#0f1523] p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-emerald-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Live Audit Complete
+                  </span>
+                  <span className="text-slate-600">/</span>
                   <span className="tabular-nums">{result.pagesScanned} pages scanned</span>
                 </div>
-                <h2 className="mt-1 text-2xl font-bold text-white">{result.domain}</h2>
-                <p className="mt-1 text-xs font-mono text-slate-400 break-all">
+                <h2 className="text-2xl font-bold tracking-tight text-white">
+                  {result.domain}
+                </h2>
+                <p className="font-mono text-xs text-slate-400 break-all">
                   {result.targetUrl}
                 </p>
               </div>
-              <div className="shrink-0">
+              <div className="shrink-0 sm:pl-6 sm:border-l sm:border-slate-800/80">
                 <OverallScoreGauge score={result.overallScore} />
               </div>
             </div>
 
-            <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
-                Category Breakdown (0–25 each)
-              </h3>
-              <CategoryScoreGrid scores={result.categoryScores} />
+            {/* 2-Column Breakdown: Category Scores + Crawler Matrix */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-7 space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Category Breakdown (0–25 each)
+                </h3>
+                <CategoryScoreGrid scores={result.categoryScores} />
+              </div>
+
+              <div className="lg:col-span-5 space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  AI Crawler Access Matrix
+                </h3>
+                <CrawlerMatrix crawlers={result.crawlerStatus} />
+              </div>
             </div>
 
-            <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
-                AI Crawler Access Matrix
-              </h3>
-              <CrawlerMatrix crawlers={result.crawlerStatus} />
-            </div>
-
-            <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
+            {/* Top Priority Findings */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Top Priority Findings
               </h3>
               <div className="space-y-3">
                 {result.findings.map((finding) => (
                   <div
                     key={finding.id}
-                    className="rounded-lg border border-slate-800 bg-slate-900/60 p-4"
+                    className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
@@ -266,7 +300,7 @@ export function HomeScannerClient() {
                           {finding.title}
                         </span>
                       </div>
-                      <span className="text-xs font-medium text-slate-400">
+                      <span className="font-mono text-[11px] text-slate-400">
                         {finding.category}
                       </span>
                     </div>
@@ -282,18 +316,18 @@ export function HomeScannerClient() {
               </div>
             </div>
 
-            {/* Gated Auto-Fix & White-Label Pitch Report CTA */}
-            <div className="rounded-xl border border-indigo-500/30 bg-slate-900/90 p-6 sm:p-8">
+            {/* Restrained /signup Conversion Card */}
+            <div className="rounded-xl border border-slate-800/90 bg-[#0f1523] p-6 sm:p-8">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-xl space-y-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-400">
+                <div className="max-w-xl space-y-2.5">
+                  <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
                     <Lock className="h-3.5 w-3.5" />
                     <span>Workspace Features Unlocked Free on Signup</span>
                   </div>
-                  <h3 className="text-xl font-bold text-white">
+                  <h3 className="text-xl font-bold tracking-tight text-white">
                     Unlock Copy-Paste Auto-Fixes &amp; White-Label Client Reports
                   </h3>
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm leading-relaxed text-slate-400">
                     Create a free workspace to copy generated{" "}
                     <code className="font-mono text-slate-200">llms.txt</code>,{" "}
                     <code className="font-mono text-slate-200">robots.txt</code>, and{" "}
@@ -301,13 +335,13 @@ export function HomeScannerClient() {
                     artifacts, run AI answer capsule rewrites, and share branded PDF pitch
                     reports.
                   </p>
-                  <div className="flex flex-wrap gap-4 pt-2 text-xs text-slate-300">
+                  <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
                       <FileCode2 className="h-3.5 w-3.5 text-indigo-400" />
                       Auto-Fix Artifacts
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                      <FileCheck2 className="h-3.5 w-3.5 text-indigo-400" />
                       AI Answer Rewrites
                     </span>
                     <span className="inline-flex items-center gap-1.5">
@@ -316,7 +350,7 @@ export function HomeScannerClient() {
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
                   <Link
                     href="/signup"
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
@@ -326,7 +360,7 @@ export function HomeScannerClient() {
                   </Link>
                   <Link
                     href="/login"
-                    className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-950 px-5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-[#141c2e] px-5 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-700 hover:text-white transition-colors"
                   >
                     Sign In
                   </Link>
@@ -340,9 +374,12 @@ export function HomeScannerClient() {
       {/* Value Props */}
       <section className="py-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6">
-              <h3 className="text-base font-semibold text-white">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="rounded-xl border border-slate-800/90 bg-[#0f1523] p-6">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                01 / Scoring
+              </p>
+              <h3 className="mt-2 text-base font-semibold tracking-tight text-white">
                 4-Pillar Technical GEO Scoring
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -350,8 +387,11 @@ export function HomeScannerClient() {
                 entity markup, and answer-ready content density.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6">
-              <h3 className="text-base font-semibold text-white">
+            <div className="rounded-xl border border-slate-800/90 bg-[#0f1523] p-6">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                02 / Remediation
+              </p>
+              <h3 className="mt-2 text-base font-semibold tracking-tight text-white">
                 Copy-Paste Auto-Fix Artifacts
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -361,8 +401,11 @@ export function HomeScannerClient() {
                 <code className="font-mono text-slate-200">Organization + FAQPage</code> JSON-LD.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6">
-              <h3 className="text-base font-semibold text-white">
+            <div className="rounded-xl border border-slate-800/90 bg-[#0f1523] p-6">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                03 / Delivery
+              </p>
+              <h3 className="mt-2 text-base font-semibold tracking-tight text-white">
                 100% White-Label Pitch Reports
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">

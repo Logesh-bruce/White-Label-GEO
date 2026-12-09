@@ -13,6 +13,7 @@ import {
   Copy,
   ExternalLink,
   Eye,
+  FileCheck2,
   FileCode2,
   Loader2,
   Lock,
@@ -21,7 +22,8 @@ import {
   Search,
   Share2,
   ShieldAlert,
-  Sparkles,
+  SlidersHorizontal,
+  Wand2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import {
@@ -108,6 +110,11 @@ function AuditDetailContent({
   // Verify fixes re-scan
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  // Progressive disclosure section tab
+  const [activeSection, setActiveSection] = useState<
+    "overview" | "autofix" | "rewrites" | "citations"
+  >("overview");
 
   // Auto-fix tabs
   const [activeArtifactIdx, setActiveArtifactIdx] = useState(0);
@@ -319,15 +326,19 @@ function AuditDetailContent({
         ) : (
           <>
             {/* Audit Header */}
-            <div className="flex flex-col gap-6 rounded-xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-6 rounded-lg border border-slate-800/90 bg-[#0f1523] p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                  <span className="font-mono">
+                  <span className="font-mono tabular-nums">
                     {new Date(audit.createdAt).toLocaleString()}
                   </span>
-                  <span>•</span>
-                  <span className="tabular-nums">
+                  <span className="text-slate-600">/</span>
+                  <span className="font-mono tabular-nums">
                     {audit.pagesScanned} pages scanned
+                  </span>
+                  <span className="text-slate-600">/</span>
+                  <span className="font-mono text-slate-500">
+                    /{audit.publicSlug}
                   </span>
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-white">
@@ -358,7 +369,7 @@ function AuditDetailContent({
                   <Link
                     href={`/report/${audit.publicSlug}`}
                     target="_blank"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/90 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
                   >
                     <span>Preview PDF / Public View</span>
                     <ExternalLink className="h-3 w-3" />
@@ -398,15 +409,15 @@ function AuditDetailContent({
             )}
 
             {/* Pitch Report Analytics */}
-            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-2">
+            <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                   <BarChart3 className="h-4 w-4 text-indigo-400" />
                   <span>Pitch Report Analytics</span>
                 </h2>
                 <span className="text-xs text-slate-400">
                   Last opened:{" "}
-                  <span className="font-medium text-slate-200">
+                  <span className="font-mono tabular-nums text-slate-200">
                     {analytics?.lastOpenedAt
                       ? new Date(analytics.lastOpenedAt).toLocaleString()
                       : "Not opened yet"}
@@ -414,7 +425,7 @@ function AuditDetailContent({
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+                <div className="rounded-md border border-slate-800/90 bg-slate-950 p-4">
                   <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
                     <Eye className="h-3.5 w-3.5 text-indigo-400" />
                     <span>Total Views</span>
@@ -423,7 +434,7 @@ function AuditDetailContent({
                     {analytics?.totalViews ?? 0}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+                <div className="rounded-md border border-slate-800/90 bg-slate-950 p-4">
                   <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
                     <Clock className="h-3.5 w-3.5 text-indigo-400" />
                     <span>Avg Time Spent</span>
@@ -432,7 +443,7 @@ function AuditDetailContent({
                     {formatDuration(analytics?.avgDurationSeconds ?? 0)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+                <div className="rounded-md border border-slate-800/90 bg-slate-950 p-4">
                   <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
                     <MousePointerClick className="h-3.5 w-3.5 text-indigo-400" />
                     <span>CTA Clicks</span>
@@ -444,367 +455,475 @@ function AuditDetailContent({
               </div>
             </section>
 
-            {/* Category Scores */}
-            <section>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Category Breakdown
-              </h2>
-              <CategoryScoreGrid scores={audit.categoryScoresJson} />
-            </section>
+            {/* Progressive Disclosure Horizontal Tabs */}
+            <div className="border-b border-slate-800">
+              <nav
+                aria-label="Audit detail sections"
+                className="-mb-px flex flex-wrap gap-1 sm:gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("overview")}
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeSection === "overview"
+                      ? "border-indigo-500 text-white"
+                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Overview &amp; Findings</span>
+                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                    {audit.findingsJson.length}
+                  </span>
+                </button>
 
-            {/* Crawler Matrix */}
-            <section>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                AI Crawler Access Matrix
-              </h2>
-              <CrawlerMatrix crawlers={audit.crawlerStatusJson} />
-            </section>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("autofix")}
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeSection === "autofix"
+                      ? "border-indigo-500 text-white"
+                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  }`}
+                >
+                  <FileCode2 className="h-3.5 w-3.5" />
+                  <span>Auto-Fix Snippets</span>
+                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                    {artifacts.length}
+                  </span>
+                </button>
 
-            {/* Copy-Paste Auto-Fix Artifacts */}
-            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-                    <FileCode2 className="h-4 w-4 text-indigo-400" />
-                    <span>Copy-Paste Auto-Fix Artifacts</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("rewrites")}
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeSection === "rewrites"
+                      ? "border-indigo-500 text-white"
+                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  }`}
+                >
+                  <Wand2 className="h-3.5 w-3.5" />
+                  <span>AI Rewrites</span>
+                  {rewrites.length > 0 && (
+                    <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                      {rewrites.length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("citations")}
+                  className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeSection === "citations"
+                      ? "border-indigo-500 text-white"
+                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  }`}
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  <span>Live Citations</span>
+                  {citations.length > 0 && (
+                    <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                      {citations.length}
+                    </span>
+                  )}
+                </button>
+              </nav>
+            </div>
+
+            {/* Tab 1: Overview & Findings */}
+            {activeSection === "overview" && (
+              <div className="space-y-8">
+                {/* Category Scores */}
+                <section>
+                  <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Category Breakdown
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Deploy these generated files directly to your client&apos;s
-                    domain root or HTML head.
-                  </p>
+                  <CategoryScoreGrid scores={audit.categoryScoresJson} />
+                </section>
+
+                {/* Crawler Matrix */}
+                <section>
+                  <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    AI Crawler Access Matrix
+                  </h2>
+                  <CrawlerMatrix crawlers={audit.crawlerStatusJson} />
+                </section>
+
+                {/* Full Findings List */}
+                <section>
+                  <h2 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <FileCheck2 className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>
+                      All Audit Findings{" "}
+                      <span className="font-mono tabular-nums text-slate-500">
+                        ({audit.findingsJson.length})
+                      </span>
+                    </span>
+                  </h2>
+                  <div className="space-y-3">
+                    {audit.findingsJson.map((finding) => (
+                      <div
+                        key={finding.id}
+                        className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <FindingSeverityBadge severity={finding.severity} />
+                            <span className="text-sm font-semibold text-white">
+                              {finding.title}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[11px] font-medium text-slate-400">
+                            {finding.category}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-sm text-slate-300">
+                          {finding.description}
+                        </p>
+                        {finding.recommendation && (
+                          <p className="mt-2 text-xs text-slate-400">
+                            <span className="font-semibold text-slate-300">
+                              Recommendation:{" "}
+                            </span>
+                            {finding.recommendation}
+                          </p>
+                        )}
+                        {finding.url && (
+                          <p className="mt-1.5 font-mono text-[11px] text-slate-500 break-all">
+                            {finding.url}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* Tab 2: Auto-Fix Snippets */}
+            {activeSection === "autofix" && (
+              <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                      <FileCode2 className="h-4 w-4 text-indigo-400" />
+                      <span>Copy-Paste Auto-Fix Snippets</span>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      Deploy these generated files directly to your client&apos;s
+                      domain root or HTML head.
+                    </p>
+                  </div>
+                  {activeArtifact && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopyArtifact(activeArtifact.content)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/90 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors self-start cursor-pointer"
+                    >
+                      {copiedArtifact ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span className="font-mono">
+                            Copy {activeArtifact.filename}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
-                {activeArtifact && (
+
+                {artifacts.length > 0 ? (
+                  <>
+                    <div className="mt-4 flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+                      {artifacts.map((art, idx) => (
+                        <button
+                          key={art.filename}
+                          type="button"
+                          onClick={() => {
+                            setActiveArtifactIdx(idx);
+                            setCopiedArtifact(false);
+                          }}
+                          className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
+                            idx === activeArtifactIdx
+                              ? "bg-indigo-600 text-white"
+                              : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200"
+                          }`}
+                        >
+                          {art.filename}
+                        </button>
+                      ))}
+                    </div>
+                    {activeArtifact && (
+                      <div className="mt-4 space-y-2">
+                        {activeArtifact.description && (
+                          <p className="text-xs text-slate-400">
+                            {activeArtifact.description}
+                          </p>
+                        )}
+                        <pre className="max-h-96 overflow-auto rounded-md border border-slate-800/90 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
+                          {activeArtifact.content}
+                        </pre>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="mt-4 text-xs text-slate-400">
+                    No auto-fix artifacts available for this audit.
+                  </p>
+                )}
+              </section>
+            )}
+
+            {/* Tab 3: AI Rewrites */}
+            {activeSection === "rewrites" && (
+              <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                      <Wand2 className="h-4 w-4 text-indigo-400" />
+                      <span>AI Answer Capsule Rewrites</span>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      Rewrites weak sections into concise, citation-ready factual
+                      capsules for LLM answer engines.
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => handleCopyArtifact(activeArtifact.content)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors self-start cursor-pointer"
+                    onClick={handleGenerateRewrites}
+                    disabled={rewriting}
+                    className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors self-start cursor-pointer"
                   >
-                    {copiedArtifact ? (
+                    {rewriting ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        <span>Copied!</span>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Generating Rewrites...</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Copy {activeArtifact.filename}</span>
+                        <Wand2 className="h-3.5 w-3.5" />
+                        <span>
+                          {rewrites.length > 0
+                            ? "Regenerate Rewrites"
+                            : "Generate AI Rewrites"}
+                        </span>
                       </>
                     )}
                   </button>
-                )}
-              </div>
+                </div>
 
-              {artifacts.length > 0 ? (
-                <>
-                  <div className="mt-4 flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-                    {artifacts.map((art, idx) => (
-                      <button
-                        key={art.filename}
-                        type="button"
-                        onClick={() => {
-                          setActiveArtifactIdx(idx);
-                          setCopiedArtifact(false);
-                        }}
-                        className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
-                          idx === activeArtifactIdx
-                            ? "bg-indigo-600 text-white"
-                            : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200"
-                        }`}
+                {rewriteError && (
+                  <div className="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                    {rewriteError}
+                  </div>
+                )}
+
+                {rewrites.length > 0 ? (
+                  <div className="mt-5 space-y-4">
+                    {rewrites.map((rw, idx) => (
+                      <div
+                        key={`${rw.section}-${idx}`}
+                        className="rounded-md border border-slate-800/90 bg-slate-950 p-4 space-y-3"
                       >
-                        {art.filename}
-                      </button>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-white">
+                            {rw.section}
+                          </span>
+                          <span className="text-xs font-mono text-slate-500 truncate max-w-xs">
+                            {rw.url}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                          <div className="rounded-md border border-slate-800 bg-[#0f1523] p-3">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                              Original Context
+                            </div>
+                            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                              {rw.originalText}
+                            </p>
+                          </div>
+                          <div className="rounded-md border border-emerald-500/25 bg-emerald-500/5 p-3">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                              GEO Answer Capsule
+                            </div>
+                            <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
+                              {rw.rewrittenText}
+                            </p>
+                          </div>
+                        </div>
+                        {rw.rationale && (
+                          <p className="text-xs text-slate-400">
+                            <span className="font-semibold text-slate-300">
+                              Why it works:{" "}
+                            </span>
+                            {rw.rationale}
+                          </p>
+                        )}
+                      </div>
                     ))}
                   </div>
-                  {activeArtifact && (
-                    <div className="mt-4 space-y-2">
-                      {activeArtifact.description && (
-                        <p className="text-xs text-slate-400">
-                          {activeArtifact.description}
-                        </p>
-                      )}
-                      <pre className="max-h-96 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
-                        {activeArtifact.content}
-                      </pre>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <p className="mt-4 text-xs text-slate-400">
-                  No auto-fix artifacts available for this audit.
-                </p>
-              )}
-            </section>
-
-            {/* AI Answer Capsule Rewrite Panel */}
-            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-                    <Sparkles className="h-4 w-4 text-indigo-400" />
-                    <span>AI Answer Capsule Rewrites</span>
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Rewrites weak sections into concise, citation-ready factual
-                    capsules for LLM answer engines.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleGenerateRewrites}
-                  disabled={rewriting}
-                  className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors self-start cursor-pointer"
-                >
-                  {rewriting ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Generating Rewrites...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>
-                        {rewrites.length > 0
-                          ? "Regenerate Rewrites"
-                          : "Generate AI Rewrites"}
-                      </span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {rewriteError && (
-                <div className="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-                  {rewriteError}
-                </div>
-              )}
-
-              {rewrites.length > 0 && (
-                <div className="mt-5 space-y-4">
-                  {rewrites.map((rw, idx) => (
-                    <div
-                      key={`${rw.section}-${idx}`}
-                      className="rounded-lg border border-slate-800 bg-slate-950/70 p-4 space-y-3"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-white">
-                          {rw.section}
-                        </span>
-                        <span className="text-xs font-mono text-slate-500 truncate max-w-xs">
-                          {rw.url}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <div className="rounded-md border border-slate-800 bg-slate-900/60 p-3">
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                            Original Context
-                          </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                            {rw.originalText}
-                          </p>
-                        </div>
-                        <div className="rounded-md border border-emerald-500/25 bg-emerald-500/5 p-3">
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                            GEO Answer Capsule
-                          </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
-                            {rw.rewrittenText}
-                          </p>
-                        </div>
-                      </div>
-                      {rw.rationale && (
-                        <p className="text-xs text-slate-400">
-                          <span className="font-semibold text-slate-300">
-                            Why it works:{" "}
-                          </span>
-                          {rw.rationale}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* Live Citation & Competitor Check */}
-            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-                    <Search className="h-4 w-4 text-indigo-400" />
-                    <span>Live AI Citation &amp; Competitor Check</span>
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Queries live AI search to measure whether {audit.domain} is
-                    cited and which competitor domains appear.
-                  </p>
-                </div>
-              </div>
-
-              <form
-                onSubmit={handleCheckCitations}
-                className="mt-4 flex flex-col gap-3 sm:flex-row"
-              >
-                <input
-                  type="text"
-                  value={industryHint}
-                  onChange={(e) => setIndustryHint(e.target.value)}
-                  placeholder="Optional industry hint (e.g. B2B SaaS accounting software)"
-                  disabled={checkingCitations}
-                  className="h-9 flex-1 rounded-md border border-slate-800 bg-slate-950 px-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
-                <button
-                  type="submit"
-                  disabled={checkingCitations}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
-                >
-                  {checkingCitations ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Checking Live Citations...</span>
-                    </>
-                  ) : (
-                    <span>Run Live Citation Check</span>
-                  )}
-                </button>
-              </form>
-
-              {citationLocked ? (
-                <div className="mt-4 flex flex-col gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-2.5 text-xs text-amber-200">
-                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                    <div>
-                      <p className="font-semibold">
-                        Live Citation Checks require SOLO plan or higher
-                      </p>
-                      <p className="mt-0.5 text-amber-300/80">
-                        {citationError}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/dashboard/settings"
-                    className="inline-flex shrink-0 items-center rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
-                  >
-                    View Plan Limits
-                  </Link>
-                </div>
-              ) : (
-                citationError && (
-                  <div className="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-                    {citationError}
-                  </div>
-                )
-              )}
-
-              {competitors.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {competitors.map((comp) => (
-                    <span
-                      key={comp.domain}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-xs text-slate-300"
-                    >
-                      <span className="font-mono">{comp.domain}</span>
-                      <span className="rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-indigo-300">
-                        {comp.citations}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {citations.length > 0 && (
-                <div className="mt-4 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-800 bg-slate-900 text-slate-400 uppercase tracking-wider">
-                        <tr>
-                          <th className="px-4 py-2.5 font-medium">Query</th>
-                          <th className="px-4 py-2.5 font-medium">Engine</th>
-                          <th className="px-4 py-2.5 font-medium">Cited</th>
-                          <th className="px-4 py-2.5 font-medium">Sources</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/80">
-                        {citations.map((c, idx) => (
-                          <tr key={`${c.query}-${idx}`}>
-                            <td className="px-4 py-2.5 font-medium text-slate-200">
-                              {c.query}
-                              {c.snippet && (
-                                <p className="mt-1 text-[11px] font-normal text-slate-400 line-clamp-2">
-                                  {c.snippet}
-                                </p>
-                              )}
-                            </td>
-                            <td className="px-4 py-2.5 font-mono text-slate-400">
-                              {c.engine}
-                            </td>
-                            <td className="px-4 py-2.5">
-                              {c.cited ? (
-                                <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
-                                  Yes{c.position ? ` (#${c.position})` : ""}
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400">
-                                  Not cited
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-4 py-2.5 font-mono text-[11px] text-slate-400">
-                              {c.sources && c.sources.length > 0
-                                ? c.sources.slice(0, 3).join(", ")
-                                : "—"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* Full Findings List */}
-            <section>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                All Audit Findings ({audit.findingsJson.length})
-              </h2>
-              <div className="space-y-3">
-                {audit.findingsJson.map((finding) => (
-                  <div
-                    key={finding.id}
-                    className="rounded-lg border border-slate-800 bg-slate-900/60 p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <FindingSeverityBadge severity={finding.severity} />
-                        <span className="text-sm font-semibold text-white">
-                          {finding.title}
-                        </span>
-                      </div>
-                      <span className="text-xs font-medium text-slate-400">
-                        {finding.category}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-slate-300">
-                      {finding.description}
+                ) : (
+                  <div className="mt-5 rounded-md border border-dashed border-slate-800 bg-slate-950/60 p-8 text-center">
+                    <p className="text-xs font-medium text-slate-300">
+                      No answer capsule rewrites generated yet
                     </p>
-                    {finding.recommendation && (
-                      <p className="mt-2 text-xs text-slate-400">
-                        <span className="font-semibold text-slate-300">
-                          Recommendation:{" "}
-                        </span>
-                        {finding.recommendation}
-                      </p>
-                    )}
-                    {finding.url && (
-                      <p className="mt-1.5 font-mono text-[11px] text-slate-500 break-all">
-                        {finding.url}
-                      </p>
-                    )}
+                    <p className="mt-1 text-xs text-slate-500">
+                      Click &ldquo;Generate AI Rewrites&rdquo; above to create
+                      citation-ready rewrites for weak page sections.
+                    </p>
                   </div>
-                ))}
-              </div>
-            </section>
+                )}
+              </section>
+            )}
+
+            {/* Tab 4: Live Citations */}
+            {activeSection === "citations" && (
+              <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                      <Search className="h-4 w-4 text-indigo-400" />
+                      <span>Live AI Citation &amp; Competitor Check</span>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      Queries Perplexity Sonar live AI search to measure whether{" "}
+                      <span className="font-mono text-slate-300">
+                        {audit.domain}
+                      </span>{" "}
+                      is cited and which competitor domains appear.
+                    </p>
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={handleCheckCitations}
+                  className="mt-4 flex flex-col gap-3 sm:flex-row"
+                >
+                  <input
+                    type="text"
+                    value={industryHint}
+                    onChange={(e) => setIndustryHint(e.target.value)}
+                    placeholder="Optional industry hint (e.g. B2B SaaS accounting software)"
+                    disabled={checkingCitations}
+                    className="h-9 flex-1 rounded-md border border-slate-800/90 bg-slate-950 px-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={checkingCitations}
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    {checkingCitations ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Checking Live Citations...</span>
+                      </>
+                    ) : (
+                      <span>Run Live Citation Check</span>
+                    )}
+                  </button>
+                </form>
+
+                {citationLocked ? (
+                  <div className="mt-4 flex flex-col gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-2.5 text-xs text-amber-200">
+                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                      <div>
+                        <p className="font-semibold">
+                          Live Citation Checks require SOLO plan or higher
+                        </p>
+                        <p className="mt-0.5 text-amber-300/80">
+                          {citationError}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      href="/dashboard/settings"
+                      className="inline-flex shrink-0 items-center rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                    >
+                      View Plan Limits
+                    </Link>
+                  </div>
+                ) : (
+                  citationError && (
+                    <div className="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                      {citationError}
+                    </div>
+                  )
+                )}
+
+                {competitors.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {competitors.map((comp) => (
+                      <span
+                        key={comp.domain}
+                        className="inline-flex items-center gap-1.5 rounded border border-slate-700/90 bg-slate-950 px-2.5 py-1 text-xs text-slate-300"
+                      >
+                        <span className="font-mono">{comp.domain}</span>
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-indigo-300">
+                          {comp.citations}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {citations.length > 0 && (
+                  <div className="mt-4 overflow-hidden rounded-md border border-slate-800/90 bg-slate-950">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="border-b border-slate-800 bg-[#0f1523] text-[11px] uppercase tracking-wider text-slate-400">
+                          <tr>
+                            <th className="px-4 py-2.5 font-medium">Query</th>
+                            <th className="px-4 py-2.5 font-medium">Engine</th>
+                            <th className="px-4 py-2.5 font-medium">Cited</th>
+                            <th className="px-4 py-2.5 font-medium">Sources</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/80">
+                          {citations.map((c, idx) => (
+                            <tr key={`${c.query}-${idx}`}>
+                              <td className="px-4 py-2.5 font-medium text-slate-200">
+                                {c.query}
+                                {c.snippet && (
+                                  <p className="mt-1 text-[11px] font-normal text-slate-400 line-clamp-2">
+                                    {c.snippet}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="px-4 py-2.5 font-mono text-slate-400">
+                                {c.engine}
+                              </td>
+                              <td className="px-4 py-2.5">
+                                {c.cited ? (
+                                  <span className="inline-flex items-center rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-emerald-400">
+                                    Yes{c.position ? ` (#${c.position})` : ""}
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+                                    Not cited
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-2.5 font-mono text-[11px] text-slate-400">
+                                {c.sources && c.sources.length > 0
+                                  ? c.sources.slice(0, 3).join(", ")
+                                  : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
           </>
         )}
       </main>

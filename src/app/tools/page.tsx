@@ -5,8 +5,8 @@ import {
   Bot,
   Calculator,
   Code2,
+  FileSearch,
   FileText,
-  Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -27,6 +27,7 @@ export const metadata: Metadata = {
 
 const TOOLS = [
   {
+    index: "01",
     href: "/tools/llms-txt-generator",
     title: "llms.txt Generator",
     badge: "Discovery",
@@ -36,6 +37,7 @@ const TOOLS = [
     icon: FileText,
   },
   {
+    index: "02",
     href: "/tools/ai-bot-checker",
     title: "AI Bot Access Checker",
     badge: "Crawlers",
@@ -45,6 +47,7 @@ const TOOLS = [
     icon: Bot,
   },
   {
+    index: "03",
     href: "/tools/schema-checker",
     title: "JSON-LD Schema Checker",
     badge: "Entities",
@@ -54,15 +57,17 @@ const TOOLS = [
     icon: Code2,
   },
   {
+    index: "04",
     href: "/tools/citability-grader",
     title: "AI Citability Grader",
     badge: "Content",
     description:
       "Analyze any live URL or pasted article text for 40–60 word direct answers, 130–170 word passages, stats, and citations.",
     valueProp: "Dual-mode URL & text grader with 0–25 score",
-    icon: Sparkles,
+    icon: FileSearch,
   },
   {
+    index: "05",
     href: "/tools/geo-roi-calculator",
     title: "Agency GEO ROI Calculator",
     badge: "Revenue",
@@ -88,7 +93,7 @@ const HUB_FAQS = [
 
 export default function ToolsHubPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#090d16] text-slate-100">
       <JsonLdScript
         name="Free GEO Tools Hub — GEO Audit Studio"
         description="Suite of five free Generative Engine Optimization tools for SEO agencies and marketers."
@@ -100,10 +105,10 @@ export default function ToolsHubPage() {
       <main className="flex-1 py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-              <span>Free Agency Utility Suite</span>
-            </div>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-indigo-400">
+              FREE AGENCY UTILITY SUITE
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
               Free Generative Engine Optimization (GEO) Tools
             </h1>
             <p className="mt-3 text-base leading-relaxed text-slate-400">
@@ -114,25 +119,30 @@ export default function ToolsHubPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {TOOLS.map((tool) => {
               const Icon = tool.icon;
               return (
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="group flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/50 p-6 hover:border-indigo-500/50 hover:bg-slate-900 transition-colors"
+                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-800/90 bg-[#0f1523] p-6 hover:border-indigo-500/50 hover:bg-[#141c2e]/70 transition-colors"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-indigo-400 group-hover:border-indigo-500/30">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-[#090d16] text-indigo-400 group-hover:border-indigo-500/40 transition-colors">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="font-mono text-xs font-medium text-slate-500">
+                          {tool.index}
+                        </span>
+                      </div>
+                      <span className="rounded-md border border-slate-800 bg-[#141c2e] px-2 py-0.5 font-mono text-[11px] font-medium text-slate-300">
                         {tool.badge}
                       </span>
                     </div>
-                    <h2 className="mt-4 text-lg font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                    <h2 className="mt-4 text-lg font-semibold tracking-tight text-white group-hover:text-indigo-300 transition-colors">
                       {tool.title}
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -140,8 +150,8 @@ export default function ToolsHubPage() {
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4 text-xs">
-                    <span className="text-slate-300 font-medium">
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-800/80 pt-4 text-xs">
+                    <span className="font-medium text-slate-300">
                       {tool.valueProp}
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-indigo-400 group-hover:translate-x-0.5 transition-transform" />

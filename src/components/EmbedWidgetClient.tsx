@@ -130,10 +130,10 @@ export function EmbedWidgetClient({
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-slate-950 p-4 text-slate-100 sm:p-5">
-      <div className="mx-auto w-full max-w-xl rounded-xl border border-slate-800 bg-slate-900/80 shadow-xl">
+      <div className="mx-auto w-full max-w-xl rounded-lg border border-slate-800/90 bg-[#0f1523]">
         {/* Branded Header */}
         <div
-          className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3.5"
+          className="flex items-center justify-between gap-3 border-b border-slate-800/90 px-5 py-3.5"
           style={{ borderTop: `3px solid ${brandColor}` }}
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -194,7 +194,7 @@ export function EmbedWidgetClient({
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder="https://yourcompany.com"
                     disabled={loading}
-                    className="h-10 w-full rounded-md border border-slate-800 bg-slate-950 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="h-10 w-full rounded-md border border-slate-800/90 bg-slate-950 pl-9 pr-3 font-mono text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -270,12 +270,12 @@ export function EmbedWidgetClient({
           ) : (
             <div className="space-y-4">
               {/* Score + Domain Summary */}
-              <div className="flex flex-col items-center gap-4 rounded-lg border border-slate-800 bg-slate-950/70 p-4 sm:flex-row sm:justify-between">
+              <div className="flex flex-col items-center gap-4 rounded-md border border-slate-800/90 bg-slate-950 p-4 sm:flex-row sm:justify-between">
                 <div className="text-center sm:text-left">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     Audit Complete
                   </div>
-                  <h2 className="mt-0.5 text-lg font-bold text-white">
+                  <h2 className="mt-0.5 font-mono text-base font-bold text-white">
                     {result.audit.domain}
                   </h2>
                   {result.reportUrl && (
@@ -299,7 +299,7 @@ export function EmbedWidgetClient({
               </div>
 
               {/* 4 Category Bars */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {CATEGORY_META.map((cat) => {
                   const raw = result.audit.categoryScores?.[cat.key] ?? 0;
                   const val = Math.max(0, Math.min(25, Math.round(raw)));
@@ -309,19 +309,19 @@ export function EmbedWidgetClient({
                   return (
                     <div
                       key={cat.key}
-                      className="rounded-lg border border-slate-800 bg-slate-950/60 p-3"
+                      className="rounded-md border border-slate-800/90 bg-slate-950 p-3"
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-medium text-slate-200 truncate">
                           {cat.label}
                         </span>
-                        <span className="font-bold tabular-nums text-white shrink-0">
+                        <span className="font-mono font-bold tabular-nums text-white shrink-0">
                           {val}/25
                         </span>
                       </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-slate-800">
                         <div
-                          className={`h-full rounded-full ${band.bar}`}
+                          className={`h-full rounded-sm ${band.bar}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -336,11 +336,11 @@ export function EmbedWidgetClient({
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     Top Priority Findings
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="divide-y divide-slate-800/80 rounded-md border border-slate-800/90 bg-slate-950">
                     {result.audit.findings.slice(0, 3).map((finding) => (
                       <div
                         key={finding.id}
-                        className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-slate-950/60 px-3 py-2"
+                        className="flex items-center justify-between gap-2 px-3 py-2"
                       >
                         <span className="truncate text-xs font-medium text-slate-200">
                           {finding.title}

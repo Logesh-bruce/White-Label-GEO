@@ -183,8 +183,11 @@ export default function LeadsAndWidgetPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 space-y-8">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
+        <div className="border-b border-slate-800/90 pb-5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
+            Inbound Lead Generation
+          </div>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
             Leads &amp; Embeddable Widget
           </h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -205,10 +208,10 @@ export default function LeadsAndWidgetPage() {
         ) : (
           <>
             {/* Embeddable Lead-Gen Widget Studio */}
-            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+            <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Code2 className="h-4 w-4 text-indigo-400" />
                     <span>Embeddable Lead-Gen Widget Studio</span>
                   </h2>
@@ -224,7 +227,7 @@ export default function LeadsAndWidgetPage() {
                       href={embedPath}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/90 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
                     >
                       <span>Preview Widget</span>
                       <ExternalLink className="h-3 w-3" />
@@ -252,19 +255,24 @@ export default function LeadsAndWidgetPage() {
               </div>
 
               <div className="mt-4">
-                <pre className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-200">
+                <pre className="overflow-x-auto rounded-md border border-slate-800/90 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
                   {iframeSnippet || "Organization slug unavailable."}
                 </pre>
               </div>
             </section>
 
             {/* Captured Leads CRM Table */}
-            <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+            <section className="rounded-lg border border-slate-800/90 bg-[#0f1523] p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Users className="h-4 w-4 text-indigo-400" />
-                    <span>Captured Leads ({leads.length})</span>
+                    <span>
+                      Captured Leads{" "}
+                      <span className="font-mono tabular-nums text-slate-400">
+                        ({leads.length})
+                      </span>
+                    </span>
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-400">
                     Prospects who ran an instant GEO scan through your embedded
@@ -276,7 +284,7 @@ export default function LeadsAndWidgetPage() {
                   type="button"
                   onClick={handleExportCsv}
                   disabled={leads.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 transition-colors self-start cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/90 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 transition-colors self-start cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Export CSV</span>
@@ -284,20 +292,23 @@ export default function LeadsAndWidgetPage() {
               </div>
 
               {leads.length === 0 ? (
-                <div className="mt-5 rounded-lg border border-dashed border-slate-800 bg-slate-950/50 p-8 text-center">
-                  <p className="text-sm font-medium text-slate-300">
+                <div className="mt-5 rounded-md border border-dashed border-slate-800 bg-slate-950/60 px-6 py-12 text-center">
+                  <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-md border border-slate-800 bg-[#0f1523] text-slate-400">
+                    <Users className="h-4 w-4" />
+                  </div>
+                  <p className="mt-3 text-sm font-medium text-slate-200">
                     No widget leads captured yet
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Share or embed your widget above to start capturing inbound
-                    prospects.
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
+                    Share or embed your widget snippet above to start capturing
+                    inbound prospect audits.
                   </p>
                 </div>
               ) : (
-                <div className="mt-4 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+                <div className="mt-4 overflow-hidden rounded-md border border-slate-800/90 bg-slate-950">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-800 bg-slate-900 uppercase tracking-wider text-slate-400">
+                      <thead className="border-b border-slate-800 bg-[#0f1523] text-[11px] uppercase tracking-wider text-slate-400">
                         <tr>
                           <th className="px-4 py-3 font-medium">Prospect</th>
                           <th className="px-4 py-3 font-medium">Domain</th>
@@ -318,7 +329,7 @@ export default function LeadsAndWidgetPage() {
                                 {lead.prospectEmail}
                               </div>
                               {lead.prospectName && (
-                                <div className="text-[11px] text-slate-400">
+                                <div className="mt-0.5 text-[11px] text-slate-400">
                                   {lead.prospectName}
                                 </div>
                               )}
@@ -328,7 +339,7 @@ export default function LeadsAndWidgetPage() {
                             </td>
                             <td className="px-4 py-3">
                               <span
-                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${getScoreBadgeClass(lead.overallScore)}`}
+                                className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-bold tabular-nums ${getScoreBadgeClass(lead.overallScore)}`}
                               >
                                 {lead.overallScore} / 100
                               </span>
@@ -359,14 +370,14 @@ export default function LeadsAndWidgetPage() {
                                     e.target.value as LeadStatus
                                   )
                                 }
-                                className="h-8 rounded-md border border-slate-700 bg-slate-900 px-2.5 text-xs font-medium text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-60"
+                                className="h-8 rounded-md border border-slate-700/90 bg-[#0f1523] px-2.5 text-xs font-medium text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-60"
                               >
                                 <option value="new">New</option>
                                 <option value="contacted">Contacted</option>
                                 <option value="closed">Closed</option>
                               </select>
                             </td>
-                            <td className="px-4 py-3 text-slate-400 whitespace-nowrap">
+                            <td className="px-4 py-3 font-mono tabular-nums text-slate-400 whitespace-nowrap">
                               {new Date(lead.createdAt).toLocaleDateString()}
                             </td>
                           </tr>

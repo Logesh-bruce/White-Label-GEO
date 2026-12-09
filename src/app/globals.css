@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
+  --surface-canvas: #090d16;
+  --surface-panel: #0f1523;
+  --surface-elevated: #141c2e;
+  --border-hairline: rgba(148, 163, 184, 0.14);
+  --background: var(--surface-canvas);
   --foreground: #f1f5f9;
 }
 
@@ -12,16 +16,29 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 body {
-  background: var(--background);
+  background: var(--surface-canvas);
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.28);
+  color: #e0e7ff;
 }
 
 @page {
   size: A4;
-  margin: 14mm;
+  margin: 14mm 15mm;
 }
 
 @media print {
@@ -29,6 +46,8 @@ body {
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    font-size: 11pt;
+    line-height: 1.45;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -41,6 +60,7 @@ body {
     background: #ffffff !important;
     color: #0f172a !important;
     padding: 0 !important;
+    max-width: 100% !important;
   }
 
   .print-card {
@@ -48,7 +68,7 @@ body {
     page-break-inside: avoid;
     background: #ffffff !important;
     color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
   }
 
@@ -64,5 +84,17 @@ body {
 
   .print-text-muted {
     color: #475569 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

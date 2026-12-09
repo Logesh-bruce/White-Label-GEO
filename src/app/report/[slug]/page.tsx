@@ -94,9 +94,9 @@ async function ReportContent({
   return (
     <div className="print-sheet min-h-screen bg-slate-950 text-slate-100">
       <ReportTrackerBeacon slug={slug} />
-      {/* Top White-Label / Report Bar */}
+      {/* Crisp Editorial Masthead */}
       <header
-        className="print-card border-b border-slate-800 bg-slate-900/90"
+        className="print-card border-b border-slate-800/90 bg-[#0f1523] print:border-slate-300"
         style={{ borderTop: `4px solid ${accentColor}` }}
       >
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -117,11 +117,11 @@ async function ReportContent({
               </span>
             )}
             <div>
-              <div className="text-base font-bold text-white print-text-dark">
+              <div className="text-base font-bold tracking-tight text-white print-text-dark">
                 {agencyDisplayName}
               </div>
-              <div className="text-xs text-slate-400 print-text-muted">
-                Generative Engine Optimization (GEO) Audit Report
+              <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400 print-text-muted">
+                Generative Engine Optimization (GEO) Brief
               </div>
             </div>
           </div>
@@ -145,31 +145,59 @@ async function ReportContent({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-        {/* Executive Summary Card */}
-        <section className="print-card flex flex-col gap-6 rounded-xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 print-text-muted">
-              <span>
-                Audited {new Date(audit.createdAt).toLocaleDateString()}
-              </span>
-              <span>•</span>
-              <span className="tabular-nums">
-                {audit.pagesScanned} pages analyzed
-              </span>
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 print:space-y-6 print:py-4">
+        {/* Clean Metadata Bar + Balanced 2-Column Executive Summary */}
+        <section className="print-card overflow-hidden rounded-lg border border-slate-800/90 bg-[#0f1523] print:border-slate-300">
+          <div className="print-surface grid grid-cols-1 divide-y divide-slate-800/90 border-b border-slate-800/90 bg-slate-950/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0 print:divide-slate-200 print:border-slate-200">
+            <div className="px-5 py-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 print-text-muted">
+                Target Domain
+              </div>
+              <div className="mt-0.5 font-mono text-xs font-semibold text-slate-200 print-text-dark truncate">
+                {audit.domain}
+              </div>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white print-text-dark sm:text-3xl">
-              {audit.domain}
-            </h1>
-            <p className="font-mono text-xs text-slate-400 print-text-muted break-all">
-              {audit.targetUrl}
-            </p>
+            <div className="px-5 py-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 print-text-muted">
+                Audited Date
+              </div>
+              <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-200 print-text-dark">
+                {new Date(audit.createdAt).toLocaleDateString()}
+              </div>
+            </div>
+            <div className="px-5 py-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 print-text-muted">
+                Pages Analyzed
+              </div>
+              <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-200 print-text-dark">
+                {audit.pagesScanned} priority pages
+              </div>
+            </div>
           </div>
-          <div className="shrink-0">
-            <OverallScoreGauge
-              score={audit.overallScore}
-              accentColor={isWhiteLabel ? accentColor : undefined}
-            />
+
+          <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-12 md:items-center">
+            <div className="space-y-2.5 md:col-span-8">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-400 print:text-indigo-700">
+                Executive Readiness Summary
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-white print-text-dark sm:text-3xl">
+                {audit.domain}
+              </h1>
+              <p className="font-mono text-xs text-slate-400 print-text-muted break-all">
+                {audit.targetUrl}
+              </p>
+              <p className="pt-1 text-xs leading-relaxed text-slate-300 print-text-dark">
+                Diagnostic assessment of AI crawler accessibility, structured
+                entity schema, answer-capsule clarity, and citation readiness
+                across leading generative search engines.
+              </p>
+            </div>
+            <div className="print-surface flex justify-center rounded-md border border-slate-800/90 bg-slate-950/70 p-4 md:col-span-4 print:border-slate-200">
+              <OverallScoreGauge
+                score={audit.overallScore}
+                accentColor={isWhiteLabel ? accentColor : undefined}
+              />
+            </div>
           </div>
         </section>
 
@@ -178,16 +206,16 @@ async function ReportContent({
         )}
 
         {/* 4 Category Scores */}
-        <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
+        <section className="space-y-3 print:break-inside-avoid">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
             AI Search Readiness Pillars (0–25 each)
           </h2>
           <CategoryScoreGrid scores={audit.categoryScoresJson} />
         </section>
 
         {/* Crawler Matrix */}
-        <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
+        <section className="space-y-3 print:break-inside-avoid">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
             AI Crawler Access Matrix
           </h2>
           <CrawlerMatrix crawlers={audit.crawlerStatusJson} />
@@ -195,14 +223,14 @@ async function ReportContent({
 
         {/* Live Citation Results (if present) */}
         {audit.citationResultsJson && audit.citationResultsJson.length > 0 && (
-          <section className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
+          <section className="space-y-3 print:break-inside-avoid">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
               Live AI Citation Results
             </h2>
-            <div className="print-card overflow-hidden rounded-lg border border-slate-800 bg-slate-900/60">
+            <div className="print-card overflow-hidden rounded-lg border border-slate-800/90 bg-[#0f1523] print:border-slate-300">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 bg-slate-900 uppercase tracking-wider text-slate-400 print:bg-slate-100 print:border-slate-300 print-text-muted">
+                  <thead className="border-b border-slate-800 bg-slate-950/70 uppercase tracking-wider text-slate-400 print:bg-slate-100 print:border-slate-300 print-text-muted">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">Query</th>
                       <th className="px-4 py-2.5 font-medium">Engine</th>
@@ -221,11 +249,11 @@ async function ReportContent({
                         </td>
                         <td className="px-4 py-2.5">
                           {c.cited ? (
-                            <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400 print:border-emerald-300 print:bg-emerald-50 print:text-emerald-700">
+                            <span className="inline-flex items-center rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-emerald-400 print:border-emerald-300 print:bg-emerald-50 print:text-emerald-700">
                               Cited{c.position ? ` (#${c.position})` : ""}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400 print:border-slate-300 print:bg-slate-100 print:text-slate-600">
+                            <span className="inline-flex items-center rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400 print:border-slate-300 print:bg-slate-100 print:text-slate-600">
                               Not cited
                             </span>
                           )}
@@ -246,14 +274,17 @@ async function ReportContent({
 
         {/* Findings */}
         <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
-            Detailed Technical Findings ({audit.findingsJson.length})
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 print-text-muted">
+            Detailed Technical Findings{" "}
+            <span className="font-mono tabular-nums">
+              ({audit.findingsJson.length})
+            </span>
           </h2>
           <div className="space-y-3">
             {audit.findingsJson.map((finding) => (
               <div
                 key={finding.id}
-                className="print-card rounded-lg border border-slate-800 bg-slate-900/60 p-4"
+                className="print-card rounded-lg border border-slate-800/90 bg-[#0f1523] p-4 print:border-slate-300"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -262,7 +293,7 @@ async function ReportContent({
                       {finding.title}
                     </span>
                   </div>
-                  <span className="text-xs font-medium text-slate-400 print-text-muted">
+                  <span className="font-mono text-[11px] font-medium text-slate-400 print-text-muted">
                     {finding.category}
                   </span>
                 </div>
@@ -285,7 +316,7 @@ async function ReportContent({
         {/* White-label CTA Footer vs Platform Attribution */}
         {isWhiteLabel ? (
           org?.brandCtaText && org?.brandCtaUrl ? (
-            <footer className="print-card rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-center">
+            <footer className="print-card rounded-lg border border-slate-800/90 bg-[#0f1523] p-6 text-center print:border-slate-300">
               <p className="text-sm font-semibold text-white print-text-dark">
                 Ready to improve {audit.domain}&apos;s AI search visibility?
               </p>
@@ -294,13 +325,13 @@ async function ReportContent({
                 target="_blank"
                 rel="noopener noreferrer"
                 data-report-cta="true"
-                className="no-print mt-3 inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 text-xs font-semibold text-white"
+                className="no-print mt-3 inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: accentColor }}
               >
                 <span>{org.brandCtaText}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
-              <p className="hidden print:block mt-1 text-xs text-slate-600">
+              <p className="hidden print:block mt-1 font-mono text-xs text-slate-600">
                 {org.brandCtaText}: {org.brandCtaUrl}
               </p>
             </footer>

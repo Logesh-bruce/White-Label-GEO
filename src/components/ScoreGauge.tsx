@@ -79,7 +79,7 @@ export function OverallScoreGauge({
   accentColor?: string | null;
 }) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const strokeWidth = 10;
+  const strokeWidth = 9;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (clamped / 100) * circumference;
@@ -103,7 +103,7 @@ export function OverallScoreGauge({
             fill="none"
             stroke="currentColor"
             strokeWidth={strokeWidth}
-            className="text-slate-800 print:text-slate-200"
+            className="text-slate-800/90 print:text-slate-200"
           />
           <circle
             cx={size / 2}
@@ -121,13 +121,13 @@ export function OverallScoreGauge({
           <span className="text-3xl font-bold tracking-tight tabular-nums text-white print-text-dark">
             {clamped}
           </span>
-          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 print-text-muted">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400 print-text-muted">
             / 100
           </span>
         </div>
       </div>
       <span
-        className={`mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${band.badge}`}
+        className={`mt-2.5 inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-medium tracking-wide ${band.badge}`}
       >
         {band.label} Readiness
       </span>
@@ -151,28 +151,27 @@ export function CategoryScoreGrid({
         return (
           <div
             key={cat.key}
-            className="print-card rounded-lg border border-slate-800 bg-slate-900/70 p-4"
+            className="print-card rounded-lg border border-slate-800/90 bg-[#0f1523] p-4"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-100 print-text-dark">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold tracking-tight text-slate-100 print-text-dark">
                   {cat.label}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-400 print-text-muted">
+                <p className="mt-1 text-xs leading-snug text-slate-400 print-text-muted">
                   {cat.description}
                 </p>
               </div>
-              <div className="text-right shrink-0">
-                <span className="text-lg font-bold tabular-nums text-white print-text-dark">
+              <div className="shrink-0 text-right tabular-nums">
+                <span className="text-lg font-bold text-white print-text-dark">
                   {val}
                 </span>
-                <span className="text-xs text-slate-500 print-text-muted">
-                  {" "}
-                  / 25
+                <span className="font-mono text-xs text-slate-500 print-text-muted">
+                  /25
                 </span>
               </div>
             </div>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800 print:bg-slate-200">
+            <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90 print:bg-slate-200">
               <div
                 className={`h-full rounded-full ${band.bar}`}
                 style={{ width: `${pct}%` }}
