@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   FileCode2,
   FileCheck2,
+  FileText,
   Loader2,
   Lock,
   Share2,
@@ -202,22 +203,31 @@ export function HomeScannerClient() {
               </button>
             </div>
 
-            <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
-              <span className="font-medium">Quick-try:</span>
-              {EXAMPLE_DOMAINS.map((domain) => (
-                <button
-                  key={domain}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setUrlInput(domain);
-                    setError(null);
-                  }}
-                  className="rounded-md border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#111111] hover:bg-[#FAF0E8] disabled:opacity-50 transition-colors cursor-pointer"
-                >
-                  {domain}
-                </button>
-              ))}
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525B]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">Quick-try:</span>
+                {EXAMPLE_DOMAINS.map((domain) => (
+                  <button
+                    key={domain}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setUrlInput(domain);
+                      setError(null);
+                    }}
+                    className="rounded-md border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#111111] hover:bg-[#FAF0E8] disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    {domain}
+                  </button>
+                ))}
+              </div>
+              <Link
+                href="/report/demo"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-[#FAF0E8] px-3 py-1 font-mono text-[11px] font-semibold text-[#111111] hover:bg-[#F7B928] transition-colors"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#A8382B]" />
+                <span>View Sample Pitch Report</span>
+              </Link>
             </div>
           </form>
 

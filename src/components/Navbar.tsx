@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Crosshair,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -73,6 +74,13 @@ export function Navbar() {
                 <Link href="/dashboard" className={navLinkClass("/dashboard")}>
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/prospecting"
+                  className={navLinkClass("/dashboard/prospecting")}
+                >
+                  <Crosshair className="h-3.5 w-3.5" />
+                  Prospecting
                 </Link>
                 <Link
                   href="/dashboard/leads"
@@ -173,6 +181,14 @@ export function Navbar() {
                 >
                   <LayoutDashboard className="h-4 w-4" />
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/prospecting"
+                  onClick={() => setMobileOpen(false)}
+                  className={mobileNavLinkClass("/dashboard/prospecting")}
+                >
+                  <Crosshair className="h-4 w-4" />
+                  Prospecting
                 </Link>
                 <Link
                   href="/dashboard/leads"

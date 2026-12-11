@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  Crosshair,
   ExternalLink,
   Globe,
   Loader2,
@@ -203,6 +204,13 @@ export default function DashboardPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/dashboard/prospecting"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-white px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-[#FAF0E8] transition-colors"
+                >
+                  <Crosshair className="h-3.5 w-3.5 text-[#A8382B]" />
+                  <span>Prospecting</span>
+                </Link>
                 <Link
                   href="/dashboard/leads"
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-white px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-[#FAF0E8] transition-colors"
