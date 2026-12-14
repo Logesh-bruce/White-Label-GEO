@@ -121,19 +121,21 @@ function parseRobotsTxt(raw: string): RobotsGroup[] {
 }
 
 function matchesRobotsPattern(targetPath: string, pattern: string): boolean {
-  if (!pattern) return false;
+  if (!pattern || pattern.length > 512) return false;
+  // Collapse consecutive wildcards to prevent catastrophic regex backtracking (ReDoS).
+  const normalizedPattern = pattern.replace(/\*+/g, "*");
   // Convert robots.txt wildcard (*) and end-of-URL ($) into a RegExp
-  const escaped = pattern
+  const escaped = normalizedPattern
     .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
     .replace(/\*/g, ".*");
-  const endsWithDollar = pattern.endsWith("$");
+  const endsWithDollar = normalizedPattern.endsWith("$");
   const regexStr = endsWithDollar
     ? `^${escaped.slice(0, -2)}$`
     : `^${escaped}`;
   try {
     return new RegExp(regexStr).test(targetPath);
   } catch {
-    return targetPath.startsWith(pattern);
+    return targetPath.startsWith(normalizedPattern);
   }
 }
 
@@ -453,6 +455,18 @@ export async function runGeoAudit(rawUrl: string): Promise<GeoAuditResult> {
   if (homepage.status >= 400) {
     throw new Error(
       `Target URL returned HTTP ${homepage.status} (${homepage.url})`
+    );
+  }
+
+  const homeCt = homepage.contentType.toLowerCase();
+  if (
+    homeCt &&
+    !homeCt.includes("html") &&
+    !homeCt.includes("xhtml") &&
+    !homeCt.includes("text/plain")
+  ) {
+    throw new Error(
+      `Target URL returned unsupported content type "${homepage.contentType}"`
     );
   }
 

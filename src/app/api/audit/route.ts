@@ -8,8 +8,12 @@ import {
   requireOrgSession,
 } from "@/lib/api-auth";
 import { runGeoAudit } from "@/lib/geo-auditor";
-import { consumeQuota } from "@/lib/quotas";
-import { SsrfError, validateTargetUrl } from "@/lib/ssrf";
+import { consumeQuota, refundQuota } from "@/lib/quotas";
+import {
+  normalizeHttpUrlInput,
+  SsrfError,
+  validateTargetUrl,
+} from "@/lib/ssrf";
 
 const auditRequestSchema = z.object({
   url: z.string().trim().min(1, "URL is required"),
@@ -111,53 +115,126 @@ async function enforceTeaserRateLimit(ipHash: string): Promise<boolean> {
 }
 
 export async function POST(request: Request) {
-  let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
 
-  const parsed = auditRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return Response.json(
-      {
-        error: parsed.error.issues[0]?.message ?? "Invalid request payload",
-      },
-      { status: 400 }
-    );
-  }
-
-  let validatedUrl: URL;
-  try {
-    validatedUrl = await validateTargetUrl(parsed.data.url);
-  } catch (err) {
-    if (err instanceof SsrfError) {
+    const parsed = auditRequestSchema.safeParse(body);
+    if (!parsed.success) {
       return Response.json(
-        { error: err.message, code: err.code },
+        {
+          error: parsed.error.issues[0]?.message ?? "Invalid request payload",
+        },
         { status: 400 }
       );
     }
-    return Response.json({ error: "Invalid target URL" }, { status: 400 });
-  }
 
-  const clientIp = getClientIp(request);
-  const orgSession = await requireOrgSession(request);
+    let validatedUrl: URL;
+    try {
+      validatedUrl = await validateTargetUrl(
+        normalizeHttpUrlInput(parsed.data.url)
+      );
+    } catch (err) {
+      if (err instanceof SsrfError) {
+        return Response.json(
+          { error: err.message, code: err.code },
+          { status: 400 }
+        );
+      }
+      return Response.json({ error: "Invalid target URL" }, { status: 400 });
+    }
 
-  if (!orgSession.ok && orgSession.status === 403) {
-    return Response.json({ error: orgSession.error }, { status: 403 });
-  }
+    const clientIp = getClientIp(request);
+    const orgSession = await requireOrgSession(request);
 
-  if (orgSession.ok) {
-    const quota = await consumeQuota(
-      orgSession.org.id,
-      orgSession.org.planTier,
-      "audits"
-    );
+    if (!orgSession.ok && orgSession.status === 403) {
+      return Response.json({ error: orgSession.error }, { status: 403 });
+    }
 
-    if (!quota.allowed) {
+    if (orgSession.ok) {
+      const quota = await consumeQuota(
+        orgSession.org.id,
+        orgSession.org.planTier,
+        "audits"
+      );
+
+      if (!quota.allowed) {
+        return Response.json(
+          { error: "Monthly audit quota exceeded", quota },
+          { status: 429 }
+        );
+      }
+
+      let auditResult;
+      try {
+        auditResult = await runGeoAudit(validatedUrl.toString());
+      } catch (err) {
+        await refundQuota(orgSession.org.id, "audits");
+        if (err instanceof SsrfError) {
+          return Response.json(
+            { error: err.message, code: err.code },
+            { status: 400 }
+          );
+        }
+        return Response.json(
+          {
+            error:
+              err instanceof Error
+                ? err.message
+                : "Failed to audit target website",
+          },
+          { status: 502 }
+        );
+      }
+
+      const auditId = crypto.randomUUID();
+      const publicSlug = generatePublicSlug();
+
+      const [inserted] = await db
+        .insert(audits)
+        .values({
+          id: auditId,
+          orgId: orgSession.org.id,
+          publicSlug,
+          targetUrl: auditResult.targetUrl,
+          domain: auditResult.domain,
+          overallScore: auditResult.overallScore,
+          pagesScanned: auditResult.pagesScanned,
+          categoryScoresJson: auditResult.categoryScores,
+          crawlerStatusJson: auditResult.crawlerStatus,
+          findingsJson: auditResult.findings,
+          autofixJson: auditResult.autofix,
+        })
+        .returning();
+
+      await logSecurityEvent({
+        orgId: orgSession.org.id,
+        userId: orgSession.user.id,
+        eventType: "AUDIT_CREATED",
+        ipAddress: clientIp,
+        metadata: {
+          auditId,
+          domain: auditResult.domain,
+          overallScore: auditResult.overallScore,
+        },
+      });
+
+      return Response.json({ audit: inserted, teaser: false }, { status: 200 });
+    }
+
+    // Unauthenticated homepage teaser flow
+    const ipHash = await hashClientIp(clientIp);
+    const allowed = await enforceTeaserRateLimit(ipHash);
+    if (!allowed) {
       return Response.json(
-        { error: "Monthly audit quota exceeded", quota },
+        {
+          error:
+            "Free teaser rate limit exceeded (max 5 audits per hour). Sign up for a workspace to continue.",
+        },
         { status: 429 }
       );
     }
@@ -186,11 +263,10 @@ export async function POST(request: Request) {
     const auditId = crypto.randomUUID();
     const publicSlug = generatePublicSlug();
 
-    const [inserted] = await db
-      .insert(audits)
-      .values({
+    if (process.env.DATABASE_URL) {
+      await db.insert(audits).values({
         id: auditId,
-        orgId: orgSession.org.id,
+        orgId: null,
         publicSlug,
         targetUrl: auditResult.targetUrl,
         domain: auditResult.domain,
@@ -200,103 +276,41 @@ export async function POST(request: Request) {
         crawlerStatusJson: auditResult.crawlerStatus,
         findingsJson: auditResult.findings,
         autofixJson: auditResult.autofix,
-      })
-      .returning();
+      });
 
-    await logSecurityEvent({
-      orgId: orgSession.org.id,
-      userId: orgSession.user.id,
-      eventType: "AUDIT_CREATED",
-      ipAddress: clientIp,
-      metadata: {
-        auditId,
-        domain: auditResult.domain,
-        overallScore: auditResult.overallScore,
-      },
-    });
-
-    return Response.json({ audit: inserted, teaser: false }, { status: 200 });
-  }
-
-  // Unauthenticated homepage teaser flow
-  const ipHash = await hashClientIp(clientIp);
-  const allowed = await enforceTeaserRateLimit(ipHash);
-  if (!allowed) {
-    return Response.json(
-      {
-        error:
-          "Free teaser rate limit exceeded (max 5 audits per hour). Sign up for a workspace to continue.",
-      },
-      { status: 429 }
-    );
-  }
-
-  let auditResult;
-  try {
-    auditResult = await runGeoAudit(validatedUrl.toString());
-  } catch (err) {
-    if (err instanceof SsrfError) {
-      return Response.json(
-        { error: err.message, code: err.code },
-        { status: 400 }
-      );
+      await logSecurityEvent({
+        orgId: null,
+        userId: null,
+        eventType: "TEASER_AUDIT_CREATED",
+        ipAddress: clientIp,
+        metadata: {
+          auditId,
+          domain: auditResult.domain,
+          overallScore: auditResult.overallScore,
+        },
+      });
     }
+
     return Response.json(
       {
-        error:
-          err instanceof Error ? err.message : "Failed to audit target website",
-      },
-      { status: 502 }
-    );
-  }
-
-  const auditId = crypto.randomUUID();
-  const publicSlug = generatePublicSlug();
-
-  if (process.env.DATABASE_URL) {
-    await db.insert(audits).values({
-      id: auditId,
-      orgId: null,
-      publicSlug,
-      targetUrl: auditResult.targetUrl,
-      domain: auditResult.domain,
-      overallScore: auditResult.overallScore,
-      pagesScanned: auditResult.pagesScanned,
-      categoryScoresJson: auditResult.categoryScores,
-      crawlerStatusJson: auditResult.crawlerStatus,
-      findingsJson: auditResult.findings,
-      autofixJson: auditResult.autofix,
-    });
-
-    await logSecurityEvent({
-      orgId: null,
-      userId: null,
-      eventType: "TEASER_AUDIT_CREATED",
-      ipAddress: clientIp,
-      metadata: {
-        auditId,
-        domain: auditResult.domain,
-        overallScore: auditResult.overallScore,
-      },
-    });
-  }
-
-  return Response.json(
-    {
-      audit: {
-        id: auditId,
-        publicSlug,
-        targetUrl: auditResult.targetUrl,
-        domain: auditResult.domain,
-        overallScore: auditResult.overallScore,
-        pagesScanned: auditResult.pagesScanned,
-        categoryScores: auditResult.categoryScores,
-        crawlerStatus: auditResult.crawlerStatus,
-        findings: auditResult.findings.slice(0, 3),
+        audit: {
+          id: auditId,
+          publicSlug,
+          targetUrl: auditResult.targetUrl,
+          domain: auditResult.domain,
+          overallScore: auditResult.overallScore,
+          pagesScanned: auditResult.pagesScanned,
+          categoryScores: auditResult.categoryScores,
+          crawlerStatus: auditResult.crawlerStatus,
+          findings: auditResult.findings.slice(0, 3),
+          teaser: true,
+        },
         teaser: true,
       },
-      teaser: true,
-    },
-    { status: 200 }
-  );
+      { status: 200 }
+    );
+  } catch (err) {
+    console.error("[api/audit] Unexpected error:", err);
+    return Response.json({ error: "Internal server error" }, { status: 500 });
+  }
 }

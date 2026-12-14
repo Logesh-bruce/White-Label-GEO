@@ -13,7 +13,7 @@ import {
   requireOrgSession,
 } from "@/lib/api-auth";
 import { runGeoAudit } from "@/lib/geo-auditor";
-import { consumeQuota } from "@/lib/quotas";
+import { consumeQuota, refundQuota } from "@/lib/quotas";
 import { SsrfError } from "@/lib/ssrf";
 
 function generatePublicSlug(): string {
@@ -84,104 +84,113 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const orgSession = await requireOrgSession(request);
-  if (!orgSession.ok) {
-    return Response.json(
-      { error: orgSession.error },
-      { status: orgSession.status }
-    );
-  }
-
-  const { id } = await params;
-
-  const [original] = await db
-    .select()
-    .from(audits)
-    .where(and(eq(audits.id, id), eq(audits.orgId, orgSession.org.id)))
-    .limit(1);
-
-  if (!original) {
-    return Response.json({ error: "Audit not found" }, { status: 404 });
-  }
-
-  const quota = await consumeQuota(
-    orgSession.org.id,
-    orgSession.org.planTier,
-    "audits"
-  );
-  if (!quota.allowed) {
-    return Response.json(
-      { error: "Monthly audit quota exceeded", quota },
-      { status: 429 }
-    );
-  }
-
-  let auditResult;
   try {
-    auditResult = await runGeoAudit(original.targetUrl);
-  } catch (err) {
-    if (err instanceof SsrfError) {
+    const orgSession = await requireOrgSession(request);
+    if (!orgSession.ok) {
       return Response.json(
-        { error: err.message, code: err.code },
-        { status: 400 }
+        { error: orgSession.error },
+        { status: orgSession.status }
       );
     }
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to re-run audit for verification",
-      },
-      { status: 502 }
+
+    const { id } = await params;
+    if (!id || id.length > 128) {
+      return Response.json({ error: "Invalid audit ID" }, { status: 400 });
+    }
+
+    const [original] = await db
+      .select()
+      .from(audits)
+      .where(and(eq(audits.id, id), eq(audits.orgId, orgSession.org.id)))
+      .limit(1);
+
+    if (!original) {
+      return Response.json({ error: "Audit not found" }, { status: 404 });
+    }
+
+    const quota = await consumeQuota(
+      orgSession.org.id,
+      orgSession.org.planTier,
+      "audits"
     );
-  }
+    if (!quota.allowed) {
+      return Response.json(
+        { error: "Monthly audit quota exceeded", quota },
+        { status: 429 }
+      );
+    }
 
-  const diffSummary = computeAuditDiffSummary(
-    original.overallScore,
-    original.crawlerStatusJson,
-    original.findingsJson,
-    auditResult.overallScore,
-    auditResult.crawlerStatus,
-    auditResult.findings
-  );
+    let auditResult;
+    try {
+      auditResult = await runGeoAudit(original.targetUrl);
+    } catch (err) {
+      await refundQuota(orgSession.org.id, "audits");
+      if (err instanceof SsrfError) {
+        return Response.json(
+          { error: err.message, code: err.code },
+          { status: 400 }
+        );
+      }
+      return Response.json(
+        {
+          error:
+            err instanceof Error
+              ? err.message
+              : "Failed to re-run audit for verification",
+        },
+        { status: 502 }
+      );
+    }
 
-  const newAuditId = crypto.randomUUID();
-  const publicSlug = generatePublicSlug();
+    const diffSummary = computeAuditDiffSummary(
+      original.overallScore,
+      original.crawlerStatusJson,
+      original.findingsJson,
+      auditResult.overallScore,
+      auditResult.crawlerStatus,
+      auditResult.findings
+    );
 
-  const [inserted] = await db
-    .insert(audits)
-    .values({
-      id: newAuditId,
+    const newAuditId = crypto.randomUUID();
+    const publicSlug = generatePublicSlug();
+
+    const [inserted] = await db
+      .insert(audits)
+      .values({
+        id: newAuditId,
+        orgId: orgSession.org.id,
+        publicSlug,
+        targetUrl: auditResult.targetUrl,
+        domain: auditResult.domain,
+        overallScore: auditResult.overallScore,
+        pagesScanned: auditResult.pagesScanned,
+        categoryScoresJson: auditResult.categoryScores,
+        crawlerStatusJson: auditResult.crawlerStatus,
+        findingsJson: auditResult.findings,
+        autofixJson: auditResult.autofix,
+        previousAuditId: original.id,
+        diffSummaryJson: diffSummary,
+      })
+      .returning();
+
+    await logSecurityEvent({
       orgId: orgSession.org.id,
-      publicSlug,
-      targetUrl: auditResult.targetUrl,
-      domain: auditResult.domain,
-      overallScore: auditResult.overallScore,
-      pagesScanned: auditResult.pagesScanned,
-      categoryScoresJson: auditResult.categoryScores,
-      crawlerStatusJson: auditResult.crawlerStatus,
-      findingsJson: auditResult.findings,
-      autofixJson: auditResult.autofix,
-      previousAuditId: original.id,
-      diffSummaryJson: diffSummary,
-    })
-    .returning();
+      userId: orgSession.user.id,
+      eventType: "AUDIT_VERIFIED",
+      ipAddress: getClientIp(request),
+      metadata: {
+        originalAuditId: original.id,
+        newAuditId,
+        domain: auditResult.domain,
+        previousScore: diffSummary.previousScore,
+        newScore: diffSummary.newScore,
+        scoreDelta: diffSummary.scoreDelta,
+      },
+    });
 
-  await logSecurityEvent({
-    orgId: orgSession.org.id,
-    userId: orgSession.user.id,
-    eventType: "AUDIT_VERIFIED",
-    ipAddress: getClientIp(request),
-    metadata: {
-      originalAuditId: original.id,
-      newAuditId,
-      domain: auditResult.domain,
-      previousScore: diffSummary.previousScore,
-      newScore: diffSummary.newScore,
-      scoreDelta: diffSummary.scoreDelta,
-    },
-  });
-
-  return Response.json({ audit: inserted, diffSummary }, { status: 200 });
+    return Response.json({ audit: inserted, diffSummary }, { status: 200 });
+  } catch (err) {
+    console.error("[api/audits/[id]/verify] Unexpected error:", err);
+    return Response.json({ error: "Internal server error" }, { status: 500 });
+  }
 }

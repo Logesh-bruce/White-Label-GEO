@@ -108,6 +108,8 @@ export async function rewriteAnswerCapsules(params: {
   const client = new OpenAI({
     apiKey,
     baseURL,
+    timeout: 25_000,
+    maxRetries: 1,
   });
 
   const systemPrompt = [
@@ -234,6 +236,7 @@ export async function runLiveCitationCheck(params: {
         "https://api.perplexity.ai/chat/completions",
         {
           method: "POST",
+          signal: AbortSignal.timeout(20_000),
           headers: {
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",

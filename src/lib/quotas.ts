@@ -275,3 +275,34 @@ export async function consumeQuota(
     used,
   };
 }
+
+/**
+ * Refunds previously consumed quota when a downstream scan or AI request fails,
+ * clamping at 0 so failed operations never miscount monthly usage.
+ */
+export async function refundQuota(
+  orgId: string,
+  metric: QuotaMetric,
+  amount: number = 1
+): Promise<void> {
+  const safeAmount = Math.max(1, Math.floor(amount));
+  const billingPeriod = getCurrentBillingPeriod();
+  const config = METRIC_CONFIG[metric];
+
+  try {
+    await db
+      .update(usageQuotas)
+      .set({
+        [config.field]: sql`GREATEST(0, ${config.column} - ${safeAmount})`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(usageQuotas.orgId, orgId),
+          eq(usageQuotas.billingPeriod, billingPeriod)
+        )
+      );
+  } catch (err) {
+    console.error("[quotas] Failed to refund quota:", err);
+  }
+}

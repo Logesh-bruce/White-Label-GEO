@@ -1,10 +1,15 @@
-import { eq, or } from "drizzle-orm";
+import crypto from "node:crypto";
+import { and, eq, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { organizations, type PlanTier } from "@/db/schema";
+import { organizations, type PlanTier, securityLogs } from "@/db/schema";
 import { getClientIp, logSecurityEvent } from "@/lib/api-auth";
 
+const MAX_WEBHOOK_BYTES = 256 * 1024;
+
 const webhookPayloadSchema = z.object({
+  id: z.string().optional(),
+  event_id: z.string().optional(),
   event: z.string().optional(),
   type: z.string().optional(),
   data: z
@@ -114,7 +119,7 @@ function resolvePlanTier(params: {
   status?: string;
   planTierRaw?: string;
   productId?: string;
-}): PlanTier {
+}): PlanTier | null {
   const eventLower = params.eventName.toLowerCase();
   const statusLower = (params.status ?? "").toLowerCase();
 
@@ -161,129 +166,200 @@ function resolvePlanTier(params: {
     return "SOLO";
   }
 
-  return "FREE_TEASER";
+  if (rawCandidate === "FREE_TEASER") {
+    return "FREE_TEASER";
+  }
+
+  return null;
+}
+
+function getWebhookIdempotencyKey(
+  request: Request,
+  rawBody: string,
+  payload: z.infer<typeof webhookPayloadSchema>
+): string {
+  const headerId =
+    request.headers.get("webhook-id")?.trim() ||
+    request.headers.get("svix-id")?.trim() ||
+    request.headers.get("x-webhook-id")?.trim();
+
+  if (headerId) {
+    return `hdr:${headerId.slice(0, 128)}`;
+  }
+
+  const payloadId = (payload.id || payload.event_id)?.trim();
+  if (payloadId) {
+    return `evt:${payloadId.slice(0, 128)}`;
+  }
+
+  const digest = crypto.createHash("sha256").update(rawBody).digest("hex");
+  return `sha256:${digest}`;
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.BILLING_WEBHOOK_SECRET;
-  if (
-    !secret ||
-    secret.trim().length === 0 ||
-    secret.startsWith("whsec_replace-")
-  ) {
-    return Response.json(
-      { error: "Billing webhook secret is not configured" },
-      { status: 503 }
-    );
-  }
-
-  const signatureHeader = getWebhookSignatureHeader(request);
-  if (!signatureHeader) {
-    return Response.json(
-      { error: "Missing webhook signature" },
-      { status: 401 }
-    );
-  }
-
-  const rawBody = await request.text();
-  const isValidSignature = await verifyHmacSha256Signature(
-    rawBody,
-    secret,
-    signatureHeader
-  );
-
-  if (!isValidSignature) {
-    return Response.json(
-      { error: "Invalid webhook signature" },
-      { status: 401 }
-    );
-  }
-
-  let body: unknown;
   try {
-    body = JSON.parse(rawBody);
-  } catch {
-    return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
-  }
-
-  const parsed = webhookPayloadSchema.safeParse(body);
-  if (!parsed.success) {
-    return Response.json(
-      {
-        error: parsed.error.issues[0]?.message ?? "Invalid webhook payload",
-      },
-      { status: 400 }
-    );
-  }
-
-  const eventName = parsed.data.event || parsed.data.type || "unknown";
-  const data = parsed.data.data ?? {};
-  const metadata = data.metadata ?? {};
-
-  const orgIdFromMetadata =
-    typeof metadata.organizationId === "string"
-      ? metadata.organizationId
-      : typeof metadata.org_id === "string"
-        ? metadata.org_id
-        : undefined;
-
-  const planTier = resolvePlanTier({
-    eventName,
-    status: data.status,
-    planTierRaw: data.plan_tier,
-    productId: data.product_id,
-  });
-
-  let targetOrgId: string | null = orgIdFromMetadata ?? null;
-
-  if (!targetOrgId && (data.customer_id || data.subscription_id)) {
-    const conditions = [];
-    if (data.customer_id) {
-      conditions.push(eq(organizations.billingCustomerId, data.customer_id));
-    }
-    if (data.subscription_id) {
-      conditions.push(
-        eq(organizations.billingSubscriptionId, data.subscription_id)
+    const secret = process.env.BILLING_WEBHOOK_SECRET;
+    if (
+      !secret ||
+      secret.trim().length === 0 ||
+      secret.startsWith("whsec_replace-")
+    ) {
+      return Response.json(
+        { error: "Billing webhook secret is not configured" },
+        { status: 503 }
       );
     }
 
-    const [matchedOrg] = await db
-      .select({ id: organizations.id })
-      .from(organizations)
-      .where(conditions.length > 1 ? or(...conditions) : conditions[0])
+    const signatureHeader = getWebhookSignatureHeader(request);
+    if (!signatureHeader) {
+      return Response.json(
+        { error: "Missing webhook signature" },
+        { status: 401 }
+      );
+    }
+
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_WEBHOOK_BYTES) {
+      return Response.json(
+        { error: "Webhook payload too large" },
+        { status: 413 }
+      );
+    }
+
+    const isValidSignature = await verifyHmacSha256Signature(
+      rawBody,
+      secret,
+      signatureHeader
+    );
+
+    if (!isValidSignature) {
+      return Response.json(
+        { error: "Invalid webhook signature" },
+        { status: 401 }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
+    }
+
+    const parsed = webhookPayloadSchema.safeParse(body);
+    if (!parsed.success) {
+      return Response.json(
+        {
+          error: parsed.error.issues[0]?.message ?? "Invalid webhook payload",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!process.env.DATABASE_URL?.trim()) {
+      return Response.json(
+        { error: "DATABASE_URL is not configured" },
+        { status: 503 }
+      );
+    }
+
+    const idempotencyKey = getWebhookIdempotencyKey(
+      request,
+      rawBody,
+      parsed.data
+    );
+
+    const [existingEvent] = await db
+      .select({ id: securityLogs.id })
+      .from(securityLogs)
+      .where(
+        and(
+          eq(securityLogs.eventType, "BILLING_WEBHOOK_PROCESSED"),
+          sql`${securityLogs.metadataJson}->>'idempotencyKey' = ${idempotencyKey}`
+        )
+      )
       .limit(1);
 
-    targetOrgId = matchedOrg?.id ?? null;
-  }
+    if (existingEvent) {
+      return Response.json(
+        { received: true, duplicate: true },
+        { status: 200 }
+      );
+    }
 
-  if (targetOrgId) {
-    await db
-      .update(organizations)
-      .set({
-        planTier,
-        ...(data.customer_id ? { billingCustomerId: data.customer_id } : {}),
-        ...(data.subscription_id
-          ? { billingSubscriptionId: data.subscription_id }
-          : {}),
-        ...(data.status ? { subscriptionStatus: data.status } : {}),
-        updatedAt: new Date(),
-      })
-      .where(eq(organizations.id, targetOrgId));
-  }
+    const eventName = parsed.data.event || parsed.data.type || "unknown";
+    const data = parsed.data.data ?? {};
+    const metadata = data.metadata ?? {};
 
-  await logSecurityEvent({
-    orgId: targetOrgId,
-    userId: null,
-    eventType: "BILLING_WEBHOOK_PROCESSED",
-    ipAddress: getClientIp(request),
-    metadata: {
-      event: eventName,
-      planTier,
-      customerId: data.customer_id,
-      subscriptionId: data.subscription_id,
+    const orgIdFromMetadata =
+      typeof metadata.organizationId === "string"
+        ? metadata.organizationId
+        : typeof metadata.org_id === "string"
+          ? metadata.org_id
+          : undefined;
+
+    const resolvedTier = resolvePlanTier({
+      eventName,
       status: data.status,
-    },
-  });
+      planTierRaw: data.plan_tier,
+      productId: data.product_id,
+    });
 
-  return Response.json({ received: true }, { status: 200 });
+    let targetOrgId: string | null = orgIdFromMetadata ?? null;
+
+    if (!targetOrgId && (data.customer_id || data.subscription_id)) {
+      const conditions = [];
+      if (data.customer_id) {
+        conditions.push(eq(organizations.billingCustomerId, data.customer_id));
+      }
+      if (data.subscription_id) {
+        conditions.push(
+          eq(organizations.billingSubscriptionId, data.subscription_id)
+        );
+      }
+
+      const [matchedOrg] = await db
+        .select({ id: organizations.id })
+        .from(organizations)
+        .where(conditions.length > 1 ? or(...conditions) : conditions[0])
+        .limit(1);
+
+      targetOrgId = matchedOrg?.id ?? null;
+    }
+
+    if (targetOrgId) {
+      await db
+        .update(organizations)
+        .set({
+          ...(resolvedTier ? { planTier: resolvedTier } : {}),
+          ...(data.customer_id ? { billingCustomerId: data.customer_id } : {}),
+          ...(data.subscription_id
+            ? { billingSubscriptionId: data.subscription_id }
+            : {}),
+          ...(data.status ? { subscriptionStatus: data.status } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(organizations.id, targetOrgId));
+    }
+
+    await logSecurityEvent({
+      orgId: targetOrgId,
+      userId: null,
+      eventType: "BILLING_WEBHOOK_PROCESSED",
+      ipAddress: getClientIp(request),
+      metadata: {
+        idempotencyKey,
+        event: eventName,
+        planTier: resolvedTier ?? "unchanged",
+        customerId: data.customer_id,
+        subscriptionId: data.subscription_id,
+        status: data.status,
+      },
+    });
+
+    return Response.json({ received: true }, { status: 200 });
+  } catch (err) {
+    console.error("[api/webhooks/billing] Unexpected error:", err);
+    return Response.json({ error: "Internal server error" }, { status: 500 });
+  }
 }

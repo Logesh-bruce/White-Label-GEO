@@ -55,6 +55,14 @@ export function getClientIp(request: Request): string {
 export async function requireOrgSession(
   request: Request
 ): Promise<OrgSessionResult> {
+  if (
+    !process.env.DATABASE_URL?.trim() ||
+    (process.env.NODE_ENV === "production" &&
+      !process.env.BETTER_AUTH_SECRET?.trim())
+  ) {
+    return { ok: false, status: 401, error: "Unauthorized" };
+  }
+
   let sessionData: AuthSession | null = null;
   try {
     sessionData = await auth.api.getSession({ headers: request.headers });

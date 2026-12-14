@@ -228,6 +228,65 @@ function isBlockedIpv6Bytes(bytes: Uint8Array): boolean {
   // ff00::/8 (Multicast)
   if (bytes[0] === 0xff) return true;
 
+  // 100::/64 (Discard-Only Address Block)
+  if (
+    bytes[0] === 0x01 &&
+    bytes[1] === 0x00 &&
+    bytes[2] === 0 &&
+    bytes[3] === 0 &&
+    bytes[4] === 0 &&
+    bytes[5] === 0 &&
+    bytes[6] === 0 &&
+    bytes[7] === 0
+  ) {
+    return true;
+  }
+
+  // 64:ff9b::/96 (NAT64) - check embedded IPv4 in last 4 bytes
+  if (
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x64 &&
+    bytes[2] === 0xff &&
+    bytes[3] === 0x9b &&
+    bytes[4] === 0 &&
+    bytes[5] === 0 &&
+    bytes[6] === 0 &&
+    bytes[7] === 0 &&
+    bytes[8] === 0 &&
+    bytes[9] === 0 &&
+    bytes[10] === 0 &&
+    bytes[11] === 0
+  ) {
+    const embeddedIpv4 =
+      ((bytes[12] << 24) |
+        (bytes[13] << 16) |
+        (bytes[14] << 8) |
+        bytes[15]) >>>
+      0;
+    if (isBlockedIpv4Uint32(embeddedIpv4)) return true;
+  }
+
+  // 2002::/16 (6to4) - check embedded IPv4 in bytes 2..5
+  if (bytes[0] === 0x20 && bytes[1] === 0x02) {
+    const embeddedIpv4 =
+      ((bytes[2] << 24) |
+        (bytes[3] << 16) |
+        (bytes[4] << 8) |
+        bytes[5]) >>>
+      0;
+    if (isBlockedIpv4Uint32(embeddedIpv4)) return true;
+  }
+
+  // ::/96 (Deprecated IPv4-compatible IPv6)
+  let isIpv4Compat = true;
+  for (let i = 0; i < 12; i++) {
+    if (bytes[i] !== 0) {
+      isIpv4Compat = false;
+      break;
+    }
+  }
+  if (isIpv4Compat) return true;
+
   // ::ffff:0:0/96 (IPv4-mapped IPv6)
   let isIpv4Mapped = bytes[10] === 0xff && bytes[11] === 0xff;
   for (let i = 0; i < 10; i++) {
@@ -265,6 +324,20 @@ function isIpLiteral(hostname: string): boolean {
   return (
     parseIpv4ToUint32(hostname) !== null || parseIpv6ToBytes(hostname) !== null
   );
+}
+
+/**
+ * Prepends `https://` to bare domain inputs (e.g. `example.com`) while leaving
+ * explicit schemes (`http://`, `https://`, `ftp://`, `javascript:`, etc.) intact
+ * so `validateTargetUrl` can enforce protocol checks.
+ */
+export function normalizeHttpUrlInput(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return trimmed;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
 }
 
 /**
@@ -355,9 +428,12 @@ export async function safeFetch(
   rawUrl: string,
   options: SafeFetchOptions = {}
 ): Promise<SafeFetchResult> {
-  const timeoutMs = options.timeoutMs ?? 5000;
-  const maxBytes = options.maxBytes ?? 2 * 1024 * 1024;
-  const maxRedirects = options.maxRedirects ?? 5;
+  const timeoutMs = Math.min(Math.max(options.timeoutMs ?? 5000, 100), 15000);
+  const maxBytes = Math.min(
+    Math.max(options.maxBytes ?? 2 * 1024 * 1024, 1024),
+    5 * 1024 * 1024
+  );
+  const maxRedirects = Math.min(Math.max(options.maxRedirects ?? 5, 0), 10);
 
   let currentUrl = (await validateTargetUrl(rawUrl)).toString();
   let redirects = 0;

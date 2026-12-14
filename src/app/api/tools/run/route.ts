@@ -5,7 +5,11 @@ import { teaserRateLimits } from "@/db/schema";
 import { getClientIp } from "@/lib/api-auth";
 import { runGeoAudit } from "@/lib/geo-auditor";
 import { analyzeTextCitability, extractJsonLdFromUrl } from "@/lib/geo-tools";
-import { SsrfError, validateTargetUrl } from "@/lib/ssrf";
+import {
+  normalizeHttpUrlInput,
+  SsrfError,
+  validateTargetUrl,
+} from "@/lib/ssrf";
 
 const TOOLS_MAX_REQUESTS = 15;
 const TOOLS_WINDOW_MS = 60 * 60 * 1000;
@@ -131,141 +135,148 @@ async function enforceToolsRateLimit(ipHash: string): Promise<boolean> {
 }
 
 export async function POST(request: Request) {
-  let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
 
-  const parsed = toolsRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return Response.json(
-      {
-        error: parsed.error.issues[0]?.message ?? "Invalid request payload",
-      },
-      { status: 400 }
-    );
-  }
-
-  const clientIp = getClientIp(request);
-  const ipHash = await hashClientIp(clientIp);
-  const allowed = await enforceToolsRateLimit(ipHash);
-  if (!allowed) {
-    return Response.json(
-      {
-        error:
-          "Rate limit exceeded. Free GEO tools allow up to 15 runs per hour.",
-      },
-      { status: 429 }
-    );
-  }
-
-  const payload = parsed.data;
-
-  if (payload.tool === "citability-text") {
-    const analysis = analyzeTextCitability(payload.text);
-    return Response.json({
-      tool: payload.tool,
-      ...analysis,
-    });
-  }
-
-  let validatedUrl: URL;
-  try {
-    validatedUrl = await validateTargetUrl(payload.url);
-  } catch (err) {
-    if (err instanceof SsrfError) {
+    const parsed = toolsRequestSchema.safeParse(body);
+    if (!parsed.success) {
       return Response.json(
-        { error: err.message, code: err.code },
+        {
+          error: parsed.error.issues[0]?.message ?? "Invalid request payload",
+        },
         { status: 400 }
       );
     }
-    return Response.json({ error: "Invalid target URL" }, { status: 400 });
-  }
 
-  const targetUrlString = validatedUrl.toString();
-
-  try {
-    switch (payload.tool) {
-      case "llms-txt": {
-        const audit = await runGeoAudit(targetUrlString);
-        return Response.json({
-          tool: payload.tool,
-          domain: audit.domain,
-          targetUrl: audit.targetUrl,
-          llmsTxt:
-            audit.autofix.find((a) => a.type === "llms_txt")?.content ?? "",
-          hasExistingLlmsTxt: !audit.findings.some(
-            (f) => f.id === "missing-llms-txt"
-          ),
-        });
-      }
-
-      case "ai-bot-checker": {
-        const audit = await runGeoAudit(targetUrlString);
-        return Response.json({
-          tool: payload.tool,
-          domain: audit.domain,
-          targetUrl: audit.targetUrl,
-          score: audit.categoryScores.aiCrawlerAccess,
-          crawlerStatus: audit.crawlerStatus,
-          robotsFix:
-            audit.autofix.find((a) => a.type === "robots_txt")?.content ?? "",
-          findings: audit.findings.filter(
-            (f) => f.category === "aiCrawlerAccess"
-          ),
-        });
-      }
-
-      case "schema-checker": {
-        const [extracted, audit] = await Promise.all([
-          extractJsonLdFromUrl(targetUrlString),
-          runGeoAudit(targetUrlString),
-        ]);
-        return Response.json({
-          tool: payload.tool,
-          domain: audit.domain,
-          targetUrl: audit.targetUrl,
-          score: audit.categoryScores.entitySchemaMarkup,
-          ...extracted,
-          jsonLdFix:
-            audit.autofix.find((a) => a.type === "json_ld")?.content ?? "",
-          findings: audit.findings.filter(
-            (f) => f.category === "entitySchemaMarkup"
-          ),
-        });
-      }
-
-      case "citability-url": {
-        const audit = await runGeoAudit(targetUrlString);
-        return Response.json({
-          tool: payload.tool,
-          domain: audit.domain,
-          targetUrl: audit.targetUrl,
-          score: audit.categoryScores.citabilityAnswerDensity,
-          pagesScanned: audit.pagesScanned,
-          findings: audit.findings.filter(
-            (f) => f.category === "citabilityAnswerDensity"
-          ),
-        });
-      }
-    }
-  } catch (err) {
-    if (err instanceof SsrfError) {
+    const clientIp = getClientIp(request);
+    const ipHash = await hashClientIp(clientIp);
+    const allowed = await enforceToolsRateLimit(ipHash);
+    if (!allowed) {
       return Response.json(
-        { error: err.message, code: err.code },
-        { status: 400 }
+        {
+          error:
+            "Rate limit exceeded. Free GEO tools allow up to 15 runs per hour.",
+        },
+        { status: 429 }
       );
     }
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to analyze target website",
-      },
-      { status: 502 }
-    );
+
+    const payload = parsed.data;
+
+    if (payload.tool === "citability-text") {
+      const analysis = analyzeTextCitability(payload.text);
+      return Response.json({
+        tool: payload.tool,
+        ...analysis,
+      });
+    }
+
+    let validatedUrl: URL;
+    try {
+      validatedUrl = await validateTargetUrl(
+        normalizeHttpUrlInput(payload.url)
+      );
+    } catch (err) {
+      if (err instanceof SsrfError) {
+        return Response.json(
+          { error: err.message, code: err.code },
+          { status: 400 }
+        );
+      }
+      return Response.json({ error: "Invalid target URL" }, { status: 400 });
+    }
+
+    const targetUrlString = validatedUrl.toString();
+
+    try {
+      switch (payload.tool) {
+        case "llms-txt": {
+          const audit = await runGeoAudit(targetUrlString);
+          return Response.json({
+            tool: payload.tool,
+            domain: audit.domain,
+            targetUrl: audit.targetUrl,
+            llmsTxt:
+              audit.autofix.find((a) => a.type === "llms_txt")?.content ?? "",
+            hasExistingLlmsTxt: !audit.findings.some(
+              (f) => f.id === "llms-txt-missing"
+            ),
+          });
+        }
+
+        case "ai-bot-checker": {
+          const audit = await runGeoAudit(targetUrlString);
+          return Response.json({
+            tool: payload.tool,
+            domain: audit.domain,
+            targetUrl: audit.targetUrl,
+            score: audit.categoryScores.aiCrawlerAccess,
+            crawlerStatus: audit.crawlerStatus,
+            robotsFix:
+              audit.autofix.find((a) => a.type === "robots_txt")?.content ?? "",
+            findings: audit.findings.filter(
+              (f) => f.category === "aiCrawlerAccess"
+            ),
+          });
+        }
+
+        case "schema-checker": {
+          const [extracted, audit] = await Promise.all([
+            extractJsonLdFromUrl(targetUrlString),
+            runGeoAudit(targetUrlString),
+          ]);
+          return Response.json({
+            tool: payload.tool,
+            domain: audit.domain,
+            targetUrl: audit.targetUrl,
+            score: audit.categoryScores.entitySchemaMarkup,
+            ...extracted,
+            jsonLdFix:
+              audit.autofix.find((a) => a.type === "json_ld")?.content ?? "",
+            findings: audit.findings.filter(
+              (f) => f.category === "entitySchemaMarkup"
+            ),
+          });
+        }
+
+        case "citability-url": {
+          const audit = await runGeoAudit(targetUrlString);
+          return Response.json({
+            tool: payload.tool,
+            domain: audit.domain,
+            targetUrl: audit.targetUrl,
+            score: audit.categoryScores.citabilityAnswerDensity,
+            pagesScanned: audit.pagesScanned,
+            findings: audit.findings.filter(
+              (f) => f.category === "citabilityAnswerDensity"
+            ),
+          });
+        }
+      }
+    } catch (err) {
+      if (err instanceof SsrfError) {
+        return Response.json(
+          { error: err.message, code: err.code },
+          { status: 400 }
+        );
+      }
+      return Response.json(
+        {
+          error:
+            err instanceof Error
+              ? err.message
+              : "Failed to analyze target website",
+        },
+        { status: 502 }
+      );
+    }
+  } catch (err) {
+    console.error("[api/tools/run] Unexpected error:", err);
+    return Response.json({ error: "Internal server error" }, { status: 500 });
   }
 }
