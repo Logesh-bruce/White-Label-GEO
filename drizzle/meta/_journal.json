@@ -15,6 +15,13 @@
       "when": 1796795602704,
       "tag": "0001_youthful_whizzer",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797315294093,
+      "tag": "0002_bumpy_shaman",
+      "breakpoints": true
     }
   ]
 }
