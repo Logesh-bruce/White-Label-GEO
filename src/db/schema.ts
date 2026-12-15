@@ -81,6 +81,19 @@ export type AuditDiffSummary = {
 
 export type LeadStatus = "new" | "contacted" | "closed";
 
+export type CitationSourceType =
+  | "listicle"
+  | "directory"
+  | "forum"
+  | "review"
+  | "blog";
+
+export type CitationOutreachStatus =
+  | "to_pitch"
+  | "pitched"
+  | "listed"
+  | "ignored";
+
 /**
  * Better Auth: Users table (includes `marketing_consent` for India DPDP compliance).
  */
@@ -428,6 +441,84 @@ export const widgetLeads = pgTable(
   ]
 );
 
+/**
+ * Citation-to-Outreach Engine: Multi-tenant citation gap campaigns.
+ */
+export const citationCampaigns = pgTable(
+  "citation_campaigns",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    brandName: text("brand_name").notNull(),
+    brandDomain: text("brand_domain").notNull(),
+    competitorsJson: jsonb("competitors_json").$type<string[]>().notNull(),
+    promptsJson: jsonb("prompts_json").$type<string[]>().notNull(),
+    dataMode: text("data_mode")
+      .$type<"live" | "simulation">()
+      .notNull()
+      .default("simulation"),
+    brandShareOfVoice: integer("brand_share_of_voice").notNull().default(0),
+    competitorShareOfVoice: integer("competitor_share_of_voice")
+      .notNull()
+      .default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("citation_campaigns_org_id_idx").on(table.organizationId),
+    index("citation_campaigns_created_at_idx").on(table.createdAt),
+  ]
+);
+
+/**
+ * Citation-to-Outreach Engine: Individual third-party citation targets and outreach drafts.
+ */
+export const citationTargets = pgTable(
+  "citation_targets",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => citationCampaigns.id, { onDelete: "cascade" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    sourceUrl: text("source_url").notNull(),
+    sourceDomain: text("source_domain").notNull(),
+    sourceType: text("source_type").$type<CitationSourceType>().notNull(),
+    citedForCompetitorsJson: jsonb("cited_for_competitors_json")
+      .$type<string[]>()
+      .notNull(),
+    brandMentioned: boolean("brand_mentioned").notNull().default(false),
+    promptCount: integer("prompt_count").notNull().default(1),
+    impactScore: integer("impact_score").notNull().default(50),
+    outreachStatus: text("outreach_status")
+      .$type<CitationOutreachStatus>()
+      .notNull()
+      .default("to_pitch"),
+    contactHint: text("contact_hint"),
+    pitchSubject: text("pitch_subject").notNull(),
+    pitchBody: text("pitch_body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("citation_targets_campaign_id_idx").on(table.campaignId),
+    index("citation_targets_org_id_idx").on(table.organizationId),
+    index("citation_targets_outreach_status_idx").on(table.outreachStatus),
+  ]
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Organization = typeof organizations.$inferSelect;
@@ -446,3 +537,7 @@ export type AuditView = typeof auditViews.$inferSelect;
 export type NewAuditView = typeof auditViews.$inferInsert;
 export type WidgetLead = typeof widgetLeads.$inferSelect;
 export type NewWidgetLead = typeof widgetLeads.$inferInsert;
+export type CitationCampaign = typeof citationCampaigns.$inferSelect;
+export type NewCitationCampaign = typeof citationCampaigns.$inferInsert;
+export type CitationTarget = typeof citationTargets.$inferSelect;
+export type NewCitationTarget = typeof citationTargets.$inferInsert;

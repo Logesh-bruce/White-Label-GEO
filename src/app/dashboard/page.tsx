@@ -10,6 +10,7 @@ import {
   Globe,
   Loader2,
   Plus,
+  Quote,
   Settings,
   Users,
 } from "lucide-react";
@@ -204,6 +205,13 @@ export default function DashboardPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/dashboard/citations"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-[#F7B928] px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-[#F7B928]/80 transition-colors"
+                >
+                  <Quote className="h-3.5 w-3.5 text-[#111111]" />
+                  <span>Citations &amp; Outreach</span>
+                </Link>
                 <Link
                   href="/dashboard/prospecting"
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#111111] bg-white px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-[#FAF0E8] transition-colors"

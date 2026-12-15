@@ -155,7 +155,7 @@ export function HomeScannerClient() {
               AI SEARCH READINESS · WHITE-LABEL GEO
             </span>
             <h1 className="font-display mt-4 text-4xl font-extrabold uppercase tracking-tight text-[#111111] sm:text-6xl sm:leading-[0.98]">
-              Audit how ChatGPT, Claude &amp; Perplexity read your client&apos;s site.
+              See which articles AI cites for your competitors—and get your brand listed.
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[#52525B] sm:text-lg">
               Run a live 100-point GEO audit in seconds. Inspect AI crawler

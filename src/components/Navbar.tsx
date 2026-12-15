@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Quote,
   Radar,
   Settings,
   Users,
@@ -74,6 +75,13 @@ export function Navbar() {
                 <Link href="/dashboard" className={navLinkClass("/dashboard")}>
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/citations"
+                  className={navLinkClass("/dashboard/citations")}
+                >
+                  <Quote className="h-3.5 w-3.5" />
+                  Citations &amp; Outreach
                 </Link>
                 <Link
                   href="/dashboard/prospecting"
@@ -181,6 +189,14 @@ export function Navbar() {
                 >
                   <LayoutDashboard className="h-4 w-4" />
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/citations"
+                  onClick={() => setMobileOpen(false)}
+                  className={mobileNavLinkClass("/dashboard/citations")}
+                >
+                  <Quote className="h-4 w-4" />
+                  Citations &amp; Outreach
                 </Link>
                 <Link
                   href="/dashboard/prospecting"
