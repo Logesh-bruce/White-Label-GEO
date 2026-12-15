@@ -3,6 +3,39 @@ import { auth } from "@/lib/auth";
 
 const handler = toNextJsHandler(auth);
 
+function isTransientDbConnectionError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    (error.name === "NeonDbError" && message.includes("error connecting to database")) ||
+    message.includes("fetch failed") ||
+    message.includes("connect timeout")
+  );
+}
+
+async function runAuthHandler(
+  fn: (request: Request) => Promise<Response>,
+  request: Request
+): Promise<Response> {
+  try {
+    return await fn(request);
+  } catch (error) {
+    if (isTransientDbConnectionError(error)) {
+      console.error("[auth] Transient Neon database connection error:", error);
+      return Response.json(
+        {
+          error:
+            "Database connection timed out while reaching Neon. Please retry in a moment.",
+        },
+        { status: 503 }
+      );
+    }
+    throw error;
+  }
+}
+
 export async function GET(request: Request) {
   if (!process.env.DATABASE_URL?.trim()) {
     const url = new URL(request.url);
@@ -23,7 +56,7 @@ export async function GET(request: Request) {
       { status: 503 }
     );
   }
-  return handler.GET(request);
+  return runAuthHandler(handler.GET, request);
 }
 
 export async function POST(request: Request) {
@@ -42,5 +75,5 @@ export async function POST(request: Request) {
       { status: 503 }
     );
   }
-  return handler.POST(request);
+  return runAuthHandler(handler.POST, request);
 }
